@@ -1,0 +1,14 @@
+[project]
+name = "cloud-control-plane-soar"
+version = "0.1.0"
+description = "Local lab prototype for correlating cloud security events and orchestrating containment"
+requires-python = ">=3.10"
+dependencies = ["boto3>=1.34,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
