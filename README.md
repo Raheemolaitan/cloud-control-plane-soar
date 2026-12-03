@@ -82,3 +82,8 @@ docs/         Architecture and technical behavior
 - Audit storage is a lab S3-compatible bucket. Production retention, versioning, encryption, access restrictions, and independent audit controls are not configured here.
 - There is no comprehensive production-grade event schema, durable queue, concurrency control, or multi-account deployment model.
 - LocalStack behavior does not prove equivalence to live AWS behavior. Validate permissions, API semantics, failure modes, and containment policy independently before any real deployment.
+
+
+## Assignment work log
+
+See [docs/assignment-work-log.md](docs/assignment-work-log.md) for the complete chronological record of the assignment.
