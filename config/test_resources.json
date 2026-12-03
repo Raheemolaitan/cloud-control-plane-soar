@@ -1,0 +1,7 @@
+{
+  "iam_user": "soar-test-compromised-user",
+  "security_group_id": "sg-e11583be12acee0a2",
+  "security_group_name": "SOAR-Test-Exposed-SG",
+  "vpc_id": "vpc-50434159f8329e083",
+  "audit_bucket": "cloud-control-plane-soar-audit-000000000000"
+}
