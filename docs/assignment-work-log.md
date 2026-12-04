@@ -82,3 +82,19 @@ The repository page and the source and test directories were checked after uploa
 - **Production readiness:** the project remains a lab prototype. The README and architecture documentation describe limitations such as session invalidation gaps, broad-rule manual review, audit storage hardening, event ingestion, concurrency, and multi-account deployment.
 
 These boundaries are stated so that the project’s verified behavior is not confused with unperformed integration or production validation.
+
+
+## 8. Drift-healing implementation
+
+After reviewing the expanded report, the remaining drift work was implemented in `src/drift_healer.py`. The module captures a versioned local baseline for the configured IAM user, security group, and audit bucket; validates its SHA-256 integrity and exact target IDs; compares attached IAM policies, access-key statuses, security-group ingress, S3 public-access-block settings, and S3 encryption; and supports dry-run by default or explicit execute-mode restoration. Execute mode reads the resources back, records any remaining drift, and writes a drift audit object.
+
+The reconciliation preserves a safe boundary around IAM keys: it restores statuses for keys present in the baseline and inactivates later-created keys, but never deletes or invents keys. Missing baseline keys remain a verification failure. The baseline digest detects accidental changes but is not a signature and does not protect against an attacker who can modify both data and digest.
+
+Added seven regression tests for baseline integrity/target mismatch, no drift, dry-run non-mutation, successful IAM/network/S3 restore and audit, missing baseline key verification failure, and audit write failure. The full fake-client unit suite completed with **35 passed**. No LocalStack end-to-end drift run or live AWS validation was performed. A real LocalStack baseline was not captured; the operator must review the target lab state and run the documented capture command before using the feature.
+
+
+## 9. S3 storage remediation playbook
+
+Added `src/storage_playbook.py` and `config/s3_security_baseline.json`. The standalone playbook targets only the configured audit bucket, defaults to a non-mutating dry-run, and on explicit execute sets all four S3 Block Public Access controls and the configured default encryption, reads both controls back, and writes a structured audit record. Verification mismatches and audit failures are surfaced. Added four fake-client tests for dry-run, successful remediation and audit, failed read-back verification, and the already-compliant case.
+
+The full unit suite now reports **39 passed**. No LocalStack end-to-end storage-remediation run or live AWS validation was performed. The playbook does not manage bucket policies, object ACLs, retention, versioning, Object Lock, logging, or KMS key policies.

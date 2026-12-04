@@ -12,6 +12,8 @@ This is a local cloud security automation lab. Boto3 clients are directed to Loc
 | `src/orchestrator.py` | Protected-principal handling, action eligibility, action sequencing, incident status aggregation, incident-level audit |
 | `src/soar_engine.py` | IAM and security-group containment, before/after snapshots, verification, action-level audit |
 | `src/retry.py` | Transient error recognition, exponential backoff, success and exhausted-retry metadata |
+| `src/drift_healer.py` | Versioned baseline capture, integrity/target checks, drift comparison, optional targeted restore, post-change verification, and audit |
+| `src/storage_playbook.py` | S3 public-access block and default-encryption enforcement, verification, and audit |
 | `src/aws_clients.py` | Boto3 client setup for the LocalStack endpoint |
 | `config/` | Lab targets and principals excluded from automated containment |
 | `events/` | Normalized sample input |
@@ -55,3 +57,17 @@ Dry-run is the default. It inspects and reports proposed actions without perform
 The automated suite uses fake clients, covering correlation, safety checks, retry logic, containment, verification, and audit output. A passing unit suite demonstrates behavior against these fakes only. It does not demonstrate a live LocalStack run unless separately executed, and it does not validate live AWS. The supplied client factory always sets a LocalStack endpoint and dummy credentials.
 
 Other limitations include narrow event normalization, limited event schema type checks, single configured IAM user and security group, no durable event ingestion, no concurrency/locking strategy, and no production deployment or IAM least-privilege review. S3 versioning, encryption, lifecycle/retention, and restrictive bucket policies need environment-specific configuration for production.
+
+
+## Drift baseline and self-healing
+
+`src/drift_healer.py` captures a versioned JSON baseline for the exact configured IAM user, security group, and audit bucket. It records attached policy ARNs, access-key status, normalized ingress permissions, S3 public-access-block settings, and S3 encryption configuration. A SHA-256 digest detects accidental or unauthorized edits to the baseline; the baseline targets must exactly match current project configuration before a comparison or mutation proceeds.
+
+Run `python -m src.drift_healer --capture-baseline` only after reviewing the current lab state. The default `python -m src.drift_healer` compares current state and reports proposed changes without mutating resources or writing an execution audit. `--execute` applies only the differences from the baseline, reads state back, records remaining drift, and writes a drift audit object. The reconciler does not delete IAM access keys because that action is irreversible: it reactivates/deactivates baseline keys to their recorded status, marks post-baseline keys inactive, and fails verification when a baseline key is missing. Additional inactive keys are treated as contained.
+
+Baseline integrity is not cryptographic authenticity: the digest is stored beside the file and does not prevent a capable writer from changing both. Protect baseline files with filesystem access controls and reviewed backups. Operations remain scoped to configured LocalStack resources. Fake-client tests cover capture/integrity and target binding, no-drift, dry-run non-mutation, IAM/network/S3 restoration, irreversible missing-key failure, and audit failure. No end-to-end LocalStack or live AWS drift-healing run has been performed.
+
+
+## S3 storage guardrails
+
+`src/storage_playbook.py` is a separate targeted playbook for the configured audit bucket. Its reviewed policy is stored in `config/s3_security_baseline.json`: all four S3 Block Public Access controls enabled and default server-side encryption set to AES256. The default command is read-only dry-run; `--execute` writes the controls, reads them back, reports verification and persists an audit record. API failures and read-back mismatches are surfaced. The playbook does not configure bucket policy, ACLs on individual objects, access logging, versioning, Object Lock, retention, or KMS key policy. Fake-client tests cover proposals, application, verification failure, and already-compliant state. No LocalStack integration execution or live AWS validation is claimed.

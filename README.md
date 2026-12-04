@@ -11,11 +11,13 @@ A Python lab prototype that correlates cloud security events, evaluates them aga
 - Supports dry-run by default and requires `--execute` to change lab resources.
 - Verifies changes by reading IAM or security-group state back.
 - Writes execution records to the configured S3-compatible audit bucket.
+- Captures a versioned, integrity-checked baseline for the configured IAM user, security group, and audit bucket; detects drift; and can restore supported settings with post-change verification and audit.
+- Provides a standalone S3 storage playbook for enforcing bucket public-access blocks and default encryption.
 - Retries selected transient AWS errors with exponential backoff and stores exhausted retry metadata.
 
 ## Architecture and event flow
 
-See [docs/architecture.md](docs/architecture.md) for the component map, event flow, containment behavior, audit format, and limitations.
+See [docs/architecture.md](docs/architecture.md) for the component map, event flow, containment behavior, audit format, and limitations. See [docs/assignment-work-log.md](docs/assignment-work-log.md) for the assignment history and work completed.
 
 1. `src/correlator.py` loads normalized events, validates fields and timestamps, removes duplicate IDs, then correlates events inside the configured window.
 2. Each incident retains its event-level principal, resource, type, and source IP relationships. The orchestrator uses event records, not aggregate incident fields, for action eligibility.
@@ -55,6 +57,44 @@ python -m src.orchestrator --input events/sample_events.json --execute
 
 The `--execute` option mutates the configured LocalStack IAM user and security group and writes audit objects. Do not point this prototype at real cloud credentials.
 
+### Drift baseline and healing
+
+Capture a reviewed baseline from the current LocalStack lab state (this writes a local JSON file):
+
+```bash
+python -m src.drift_healer --capture-baseline
+```
+
+Inspect drift without making changes (default):
+
+```bash
+python -m src.drift_healer
+```
+
+Apply the targeted restore and verify against the saved baseline:
+
+```bash
+python -m src.drift_healer --execute
+```
+
+The baseline is bound to the exact configured IAM user, security group, and audit bucket. Review it and keep it protected from untrusted modification. Execute mode reconciles attached IAM policies, restores baseline key statuses and inactivates post-baseline keys, reconciles security-group ingress rules, and restores S3 public-access-block and encryption settings. IAM access keys cannot be deleted or recreated through this workflow: missing baseline keys fail verification, and extra keys must be inactive to be considered contained. Apply only to isolated LocalStack resources. Drift remediation has unit-test coverage; no end-to-end LocalStack drift run or live AWS validation is claimed.
+
+### S3 storage guardrails
+
+Check the configured audit bucket without changing it:
+
+```bash
+python -m src.storage_playbook
+```
+
+Apply all four public-access-block settings and configured default encryption, then verify and audit:
+
+```bash
+python -m src.storage_playbook --execute
+```
+
+Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification; no LocalStack end-to-end run is claimed.
+
 Run the full automated test suite:
 
 ```bash
@@ -67,11 +107,11 @@ Unit tests use fakes and do not establish LocalStack or live AWS validation. No 
 
 ```text
 config/       Lab target resources and protected-principal list
-docs/         Architecture and technical behavior
- events/      Normalized example events
- scripts/     Local lab resource setup helper
- src/         Correlator, orchestrator, clients, containment, retries
- tests/       Unit and regression tests
+docs/         Architecture and assignment work log
+events/       Normalized example events
+scripts/      Local lab resource setup helper
+src/          Correlator, orchestrator, clients, containment, retries
+tests/        Unit and regression tests
 ```
 
 ## Safety and limitations
@@ -82,8 +122,3 @@ docs/         Architecture and technical behavior
 - Audit storage is a lab S3-compatible bucket. Production retention, versioning, encryption, access restrictions, and independent audit controls are not configured here.
 - There is no comprehensive production-grade event schema, durable queue, concurrency control, or multi-account deployment model.
 - LocalStack behavior does not prove equivalence to live AWS behavior. Validate permissions, API semantics, failure modes, and containment policy independently before any real deployment.
-
-
-## Assignment work log
-
-See [docs/assignment-work-log.md](docs/assignment-work-log.md) for the complete chronological record of the assignment.
