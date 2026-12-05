@@ -106,7 +106,7 @@ def test_protected_principal_is_blocked_and_audited(monkeypatch):
     assert incident["status"] == "BLOCKED_PROTECTED_PRINCIPAL"
     assert incident["mode"] == "EXECUTE"
     assert incident["audit_object"].endswith(
-        "incident-protected-001.json"
+        f"incident-protected-001-{incident['run_id']}.json"
     )
 
     assert len(s3.objects) == 1
@@ -244,7 +244,7 @@ def test_partial_containment_preserves_success_and_continues(
         assert len(s3.objects) == 1
 
         assert actual["audit_object"].endswith(
-            "incident-partial-001.json"
+            f"incident-partial-001-{actual['run_id']}.json"
         )
 
 
@@ -426,3 +426,16 @@ def test_exhausted_retry_metadata_is_preserved_in_incident_audit(monkeypatch):
     }
     assert result["results"][0]["containment"]["network"]["retry_exhausted"] == expected
     assert audit["containment"]["network"]["retry_exhausted"] == expected
+
+
+
+def test_repeated_incident_audits_use_unique_run_keys(monkeypatch):
+    s3 = setup_protected_environment(monkeypatch)
+    result1 = orchestrator.process_incidents("events/sample_events.json", execute=True)
+    result2 = orchestrator.process_incidents("events/sample_events.json", execute=True)
+    first = result1["results"][0]
+    second = result2["results"][0]
+    assert first["run_id"] != second["run_id"]
+    assert first["audit_object"] != second["audit_object"]
+    assert len(s3.objects) == 2
+    assert {obj["Key"] for obj in s3.objects} == {first["audit_object"], second["audit_object"]}

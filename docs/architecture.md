@@ -38,15 +38,15 @@ This does not prove that all AWS credentials or already-issued sessions are inva
 
 ## Network containment
 
-The engine inspects the configured security group's ingress. It revokes only public IPv4/IPv6 TCP port 22 permissions whose range is exactly 22–22. This avoids deleting ports 20–21 and 23–25 from a broader permission. A broad TCP range containing port 22 or an all-protocol (`-1`) rule is detected as public SSH exposure, left intact, and returned as `VERIFICATION_FAILED` with `BROAD_PUBLIC_SSH_REQUIRES_MANUAL_REVIEW`. The code does not attempt to replace a broad rule with narrower permissions automatically.
+The engine inspects the configured security group's ingress. It identifies public IPv4/IPv6 ingress on SSH (22), RDP (3389), and common database/admin ports (1433, 1521, 3306, 5432, 5439, 6379, 9042, 9200, 27017). It revokes a matching CIDR only when the permission is an exact TCP-port rule. Broad TCP ranges and all-protocol (`-1`) rules are detected, left intact, and reported for manual review; the code does not replace them with narrower permissions automatically. Other ports remain outside the configured sensitive-port set.
 
-After any safe revocation, the engine reads the group back and checks whether public SSH remains. Verification failure means the exposure remains or the permission cannot be safely narrowed by this implementation.
+After any safe revocation, the engine reads the group back and checks whether any configured sensitive-port exposure remains. Verification failure means exposure remains or a broad permission cannot be safely narrowed by this implementation.
 
 ## Retry and audit behavior
 
 Selected throttling, service, connection, and timeout errors are retried with exponential delays (1, 2, 4, 8 seconds and so on, capped at 60 seconds). Permanent errors are not retried. Retry exhaustion includes operation name, attempt count, delays, error type, and message. Action-level retry records are included in containment results; exceptions escaping an action are also captured in the incident audit as `retry_exhausted` metadata.
 
-Successful, failed, and partially successful execution attempts produce JSON audit records in the configured bucket. An audit write failure is surfaced in the corresponding result. The lab configuration does not establish immutable or independently administered audit storage.
+Successful, failed, and partially successful execution attempts produce JSON audit records in the configured bucket. Incident audit object keys include a per-run UUID in addition to the deterministic incident ID, so a re-run creates a distinct object instead of replacing prior incident evidence. An audit write failure is surfaced in the corresponding result. The lab configuration does not establish immutable or independently administered audit storage.
 
 ## Modes and operation
 
@@ -71,3 +71,8 @@ Baseline integrity is not cryptographic authenticity: the digest is stored besid
 ## S3 storage guardrails
 
 `src/storage_playbook.py` is a separate targeted playbook for the configured audit bucket. Its reviewed policy is stored in `config/s3_security_baseline.json`: all four S3 Block Public Access controls enabled and default server-side encryption set to AES256. The default command is read-only dry-run; `--execute` writes the controls, reads them back, reports verification and persists an audit record. API failures and read-back mismatches are surfaced. The playbook does not configure bucket policy, ACLs on individual objects, access logging, versioning, Object Lock, retention, or KMS key policy. Fake-client tests cover proposals, application, verification failure, and already-compliant state. No LocalStack integration execution or live AWS validation is claimed.
+
+
+## Reviewer follow-up and integration status
+
+The current fake-client suite covers dry-run state-aware IAM actions, unique incident audit keys across repeated runs, and public RDP/database-port rules. A final LocalStack run was attempted during the reviewer follow-up, but the Docker CLI could not connect to its socket and the installed Docker Desktop application could not start because its executable is missing. The configured LocalStack endpoint was unavailable. No final-code LocalStack result is claimed; the prior LocalStack screenshots remain historical evidence for the earlier code state.

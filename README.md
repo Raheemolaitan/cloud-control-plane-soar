@@ -14,6 +14,8 @@ A Python lab prototype that correlates cloud security events, evaluates them aga
 - Captures a versioned, integrity-checked baseline for the configured IAM user, security group, and audit bucket; detects drift; and can restore supported settings with post-change verification and audit.
 - Provides a standalone S3 storage playbook for enforcing bucket public-access blocks and default encryption.
 - Retries selected transient AWS errors with exponential backoff and stores exhausted retry metadata.
+- Detects and contains public ingress on SSH, RDP, and common database/admin ports, with broad ranges left for manual review.
+- Gives each incident audit write a per-run key so reprocessing does not overwrite earlier evidence.
 
 ## Architecture and event flow
 
@@ -55,7 +57,7 @@ Execute against the lab resources only after confirming the configuration:
 python -m src.orchestrator --input events/sample_events.json --execute
 ```
 
-The `--execute` option mutates the configured LocalStack IAM user and security group and writes audit objects. Do not point this prototype at real cloud credentials.
+The `--execute` option mutates the configured LocalStack IAM user and security group and writes audit objects. Each incident audit object key includes a unique run ID. Do not point this prototype at real cloud credentials.
 
 ### Drift baseline and healing
 
@@ -117,8 +119,8 @@ tests/        Unit and regression tests
 ## Safety and limitations
 
 - Correlation uses shared identifiers for grouping, but a shared source IP cannot transfer action eligibility across principals or resources.
-- Exact public TCP/22 rules can be revoked while preserving other CIDRs. A broad TCP port range containing 22, or protocol `-1`, is left unchanged and reported as requiring manual review because revoking the permission would also remove non-SSH access.
+- Exact public rules for SSH (22), RDP (3389), and common data/admin ports (1433, 1521, 3306, 5432, 5439, 6379, 9042, 9200, 27017) can be revoked while preserving private CIDRs. Broad ranges and protocol `-1` rules are left unchanged and reported for manual review because revoking them would remove unrelated access.
 - IAM deny policy attachment and key deactivation do not invalidate every session, role, federation, or alternate credential path.
 - Audit storage is a lab S3-compatible bucket. Production retention, versioning, encryption, access restrictions, and independent audit controls are not configured here.
-- There is no comprehensive production-grade event schema, durable queue, concurrency control, or multi-account deployment model.
+- There is no comprehensive production-grade event schema, durable queue, concurrency control, or multi-account deployment model. Incident IDs are preserved, but each execution writes a new immutable-by-key object; bucket versioning/Object Lock is not configured.
 - LocalStack behavior does not prove equivalence to live AWS behavior. Validate permissions, API semantics, failure modes, and containment policy independently before any real deployment.

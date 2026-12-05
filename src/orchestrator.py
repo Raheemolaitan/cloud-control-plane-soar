@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+import uuid
 from datetime import datetime, timezone
 
 from src.aws_clients import get_iam_client, get_s3_client
@@ -34,7 +35,7 @@ def save_incident_audit(bucket, incident):
     timestamp = incident["timestamp"]
     key = (
         f"incidents/{timestamp[:10]}/"
-        f"{incident['correlation_id']}.json"
+        f"{incident['correlation_id']}-{incident['run_id']}.json"
     )
 
     get_s3_client().put_object(
@@ -67,6 +68,7 @@ def process_incidents(input_file, window=300, execute=False):
     configured_sg = resources["security_group_id"]
 
     results = []
+    run_id = uuid.uuid4().hex
 
     for incident in incidents:
         incident_events = [
@@ -85,6 +87,7 @@ def process_incidents(input_file, window=300, execute=False):
         result = {
             **incident,
             "mode": "EXECUTE" if execute else "DRY_RUN",
+            "run_id": run_id,
             "containment": {},
             "status": "NO_ACTION",
         }

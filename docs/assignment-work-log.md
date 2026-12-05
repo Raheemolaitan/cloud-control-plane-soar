@@ -98,3 +98,12 @@ Added seven regression tests for baseline integrity/target mismatch, no drift, d
 Added `src/storage_playbook.py` and `config/s3_security_baseline.json`. The standalone playbook targets only the configured audit bucket, defaults to a non-mutating dry-run, and on explicit execute sets all four S3 Block Public Access controls and the configured default encryption, reads both controls back, and writes a structured audit record. Verification mismatches and audit failures are surfaced. Added four fake-client tests for dry-run, successful remediation and audit, failed read-back verification, and the already-compliant case.
 
 The full unit suite now reports **39 passed**. No LocalStack end-to-end storage-remediation run or live AWS validation was performed. The playbook does not manage bucket policies, object ACLs, retention, versioning, Object Lock, logging, or KMS key policies.
+
+
+## 10. Reviewer follow-up (5 December 2026)
+
+The reviewer identified an incident-audit overwrite, dry-run output that did not reflect existing IAM state, and the need to cover RDP/database ports. These were corrected: incident audit keys now append a per-run UUID; IAM dry-run reports an already-attached deny policy and inactive keys accurately; network response covers exact public rules for SSH, RDP, and configured common database/admin ports while leaving broad/all-protocol rules for review. Regression coverage was added for these behaviors.
+
+The updated fake-client suite passes **43 tests**. A final LocalStack run was requested and attempted, but Docker was not operational: the CLI was denied access to its socket, and `/Applications/Docker.app` could not start because its executable was missing; `localhost:4567` was unavailable. Therefore the final hardened code, drift rollback, and storage playbook have not been validated end-to-end in LocalStack. The earlier 22-test LocalStack evidence remains historical. No paid AWS service or live AWS account was used.
+
+Initial report submission date recorded: **4 December 2026**. Assignment deadline stated in the original report: **27 November 2026**.

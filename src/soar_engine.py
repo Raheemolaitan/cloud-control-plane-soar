@@ -153,11 +153,21 @@ def contain_iam_user(username, execute=False):
     }
 
     if not execute:
-        record["actions"] = [
-            "WOULD_ATTACH_DENY_ALL",
-            "WOULD_DEACTIVATE_ACTIVE_KEYS",
-            "WOULD_VERIFY_CONTAINMENT",
-        ]
+        policy_arn = "arn:aws:iam::000000000000:policy/" + POLICY_NAME
+        attached = any(item.get("PolicyArn") == policy_arn for item in before["attached_policies"])
+        active_keys = [key for key in before["access_keys"] if key.get("Status") == "Active"]
+        if attached:
+            record["actions"].append("DENY_ALL_POLICY_ALREADY_ATTACHED")
+        else:
+            record["actions"].append("WOULD_ATTACH_DENY_ALL")
+        if active_keys:
+            record["actions"].append("WOULD_DEACTIVATE_ACTIVE_KEYS")
+        else:
+            record["actions"].append("NO_ACTIVE_ACCESS_KEYS")
+        if not attached or active_keys:
+            record["actions"].append("WOULD_VERIFY_CONTAINMENT")
+        else:
+            record["actions"].append("CONTAINMENT_ALREADY_SATISFIED")
         return record
 
     try:
@@ -290,94 +300,87 @@ def contain_iam_user(username, execute=False):
     return record
 
 
-def get_public_ssh_revoke_permissions(permissions):
-    """
-    Identify only public IPv4/IPv6 SSH access.
-    Preserve private CIDRs and unrelated security-group rules.
-    """
-    revoke_permissions = []
+SENSITIVE_TCP_PORTS = {
+    22: "SSH", 3389: "RDP", 1433: "Microsoft SQL Server",
+    1521: "Oracle DB", 3306: "MySQL/MariaDB", 5432: "PostgreSQL",
+    5439: "Amazon Redshift", 6379: "Redis", 9042: "Cassandra",
+    9200: "Elasticsearch/OpenSearch", 27017: "MongoDB",
+}
 
+
+def _is_public(permission):
+    return (
+        any(r.get("CidrIp") == "0.0.0.0/0" for r in permission.get("IpRanges", []))
+        or any(r.get("CidrIpv6") == "::/0" for r in permission.get("Ipv6Ranges", []))
+    )
+
+
+def get_public_sensitive_revoke_permissions(permissions):
+    """Return only exact public TCP rules for configured sensitive/admin ports.
+
+    Broad ranges and all-protocol rules are intentionally not revoked because
+    that would remove unrelated connectivity. Such exposure is flagged for review.
+    """
+    revokes = []
+    targets = set(SENSITIVE_TCP_PORTS)
     for permission in permissions:
-        protocol = permission.get("IpProtocol")
-
-        if protocol not in ("tcp", "6"):
+        if permission.get("IpProtocol") not in ("tcp", "6"):
             continue
-
-        if protocol != "-1":
-            from_port = permission.get("FromPort")
-            to_port = permission.get("ToPort")
-
-            # Revoke only exact SSH permissions. AWS revocation of a
-            # range containing port 22 removes the whole range.
-            if from_port != 22 or to_port != 22:
-                continue
-
-        public_ipv4 = [
-            item for item in permission.get("IpRanges", [])
-            if item.get("CidrIp") == "0.0.0.0/0"
-        ]
-
-        public_ipv6 = [
-            item for item in permission.get("Ipv6Ranges", [])
-            if item.get("CidrIpv6") == "::/0"
-        ]
-
-        if not public_ipv4 and not public_ipv6:
+        port = permission.get("FromPort")
+        if port not in targets or permission.get("ToPort") != port or not _is_public(permission):
             continue
+        revoke = {"IpProtocol": permission["IpProtocol"], "FromPort": port, "ToPort": port}
+        ipv4 = [r for r in permission.get("IpRanges", []) if r.get("CidrIp") == "0.0.0.0/0"]
+        ipv6 = [r for r in permission.get("Ipv6Ranges", []) if r.get("CidrIpv6") == "::/0"]
+        if ipv4: revoke["IpRanges"] = ipv4
+        if ipv6: revoke["Ipv6Ranges"] = ipv6
+        revokes.append(revoke)
+    return revokes
 
-        revoke = {"IpProtocol": protocol}
 
-        if protocol != "-1":
-            revoke["FromPort"] = permission["FromPort"]
-            revoke["ToPort"] = permission["ToPort"]
+def get_public_ssh_revoke_permissions(permissions):
+    """Backward-compatible SSH-only helper."""
+    return [p for p in get_public_sensitive_revoke_permissions(permissions)
+            if p.get("FromPort") == 22]
 
-        if public_ipv4:
-            revoke["IpRanges"] = public_ipv4
 
-        if public_ipv6:
-            revoke["Ipv6Ranges"] = public_ipv6
+def get_public_sensitive_exposures(permissions):
+    exposures=[]
+    for permission in permissions:
+        if not _is_public(permission):
+            continue
+        protocol=permission.get("IpProtocol")
+        if protocol == "-1":
+            ports=sorted(SENSITIVE_TCP_PORTS)
+            broad=True
+        elif protocol in ("tcp", "6"):
+            start,end=permission.get("FromPort"),permission.get("ToPort")
+            if start is None or end is None: continue
+            ports=[p for p in sorted(SENSITIVE_TCP_PORTS) if start <= p <= end]
+            broad=start != end
+        else:
+            continue
+        for port in ports:
+            exposures.append({"port":port,"service":SENSITIVE_TCP_PORTS[port],"protocol":protocol,
+                              "revocable_exact_rule":not broad})
+    return exposures
 
-        revoke_permissions.append(revoke)
 
-    return revoke_permissions
+def has_public_sensitive_access(permissions):
+    return bool(get_public_sensitive_exposures(permissions))
+
+
+def has_unresolved_public_sensitive_access(permissions):
+    return any(not item["revocable_exact_rule"] for item in get_public_sensitive_exposures(permissions))
 
 
 def has_public_ssh_access(permissions):
-    """Detect public SSH, including broad rules that cannot be split safely."""
-    for permission in permissions:
-        protocol = permission.get("IpProtocol")
-        if protocol not in ("tcp", "6", "-1"):
-            continue
-        if protocol != "-1":
-            start, end = permission.get("FromPort"), permission.get("ToPort")
-            if start is None or end is None or not start <= 22 <= end:
-                continue
-        if any(r.get("CidrIp") == "0.0.0.0/0" for r in permission.get("IpRanges", [])):
-            return True
-        if any(r.get("CidrIpv6") == "::/0" for r in permission.get("Ipv6Ranges", [])):
-            return True
-    return False
+    return any(item["port"] == 22 for item in get_public_sensitive_exposures(permissions))
 
 
 def has_unresolved_public_ssh(permissions):
-    for permission in permissions:
-        protocol = permission.get("IpProtocol")
-        if protocol not in ("tcp", "6", "-1"):
-            continue
-        if protocol != "-1":
-            start, end = permission.get("FromPort"), permission.get("ToPort")
-            if start is None or end is None or not start <= 22 <= end:
-                continue
-        public = any(r.get("CidrIp") == "0.0.0.0/0" for r in permission.get("IpRanges", []))
-        public = public or any(r.get("CidrIpv6") == "::/0" for r in permission.get("Ipv6Ranges", []))
-        if public and not (
-            protocol in ("tcp", "6")
-            and permission.get("FromPort") == 22
-            and permission.get("ToPort") == 22
-        ):
-            return True
-    return False
-
+    return any(item["port"] == 22 and not item["revocable_exact_rule"]
+               for item in get_public_sensitive_exposures(permissions))
 
 def contain_security_group(execute=False):
     resources, _ = load_config()
@@ -397,12 +400,11 @@ def contain_security_group(execute=False):
     )
     before = before_response["SecurityGroups"][0]
 
-    revoke_permissions = get_public_ssh_revoke_permissions(
-        before["IpPermissions"]
-    )
-
-    ssh_exposed = has_public_ssh_access(before["IpPermissions"])
-    unresolved_public_ssh = has_unresolved_public_ssh(before["IpPermissions"])
+    revoke_permissions = get_public_sensitive_revoke_permissions(before["IpPermissions"])
+    exposures = get_public_sensitive_exposures(before["IpPermissions"])
+    ssh_exposed = any(item["port"] == 22 for item in exposures)
+    unresolved_public_ssh = any(item["port"] == 22 and not item["revocable_exact_rule"] for item in exposures)
+    unresolved_sensitive = has_unresolved_public_sensitive_access(before["IpPermissions"])
 
     record = {
         "correlation_id": "network-" + uuid.uuid4().hex,
@@ -415,6 +417,8 @@ def contain_security_group(execute=False):
             "ingress_rules": before["IpPermissions"],
             "ssh_exposed": ssh_exposed,
             "unresolved_public_ssh": unresolved_public_ssh,
+            "sensitive_exposures": exposures,
+            "unresolved_sensitive_access": unresolved_sensitive,
         },
         "actions": [],
         "after": None,
@@ -423,13 +427,15 @@ def contain_security_group(execute=False):
     }
 
     if not execute:
-        record["actions"] = (
-            ["BROAD_PUBLIC_SSH_REQUIRES_MANUAL_REVIEW"]
-            if unresolved_public_ssh
-            else (["WOULD_REMOVE_PUBLIC_SSH_RULE"]
-                  if revoke_permissions
-                  else ["NO_PUBLIC_SSH_RULE_FOUND"])
-        )
+        if unresolved_sensitive:
+            record["actions"] = (["BROAD_PUBLIC_SSH_REQUIRES_MANUAL_REVIEW"]
+                                  if unresolved_public_ssh else ["SENSITIVE_PUBLIC_ACCESS_REQUIRES_MANUAL_REVIEW"])
+        elif revoke_permissions:
+            record["actions"] = (["WOULD_REMOVE_PUBLIC_SSH_RULE"]
+                                  if all(p["FromPort"] == 22 for p in revoke_permissions)
+                                  else ["WOULD_REMOVE_PUBLIC_SENSITIVE_RULES"])
+        else:
+            record["actions"] = ["NO_PUBLIC_SENSITIVE_RULES_FOUND"]
         return record
 
     try:
@@ -445,17 +451,14 @@ def contain_security_group(execute=False):
                     retry_log,
                 )
 
-            record["actions"].append(
-                "PUBLIC_SSH_RULES_REMOVED"
-            )
-        elif unresolved_public_ssh:
-            record["actions"].append(
-                "BROAD_PUBLIC_SSH_REQUIRES_MANUAL_REVIEW"
-            )
-        else:
-            record["actions"].append(
-                "PUBLIC_SSH_RULES_ALREADY_ABSENT"
-            )
+            record["actions"].append("PUBLIC_SENSITIVE_RULES_REMOVED")
+        elif not unresolved_sensitive:
+            record["actions"].append("NO_PUBLIC_SENSITIVE_RULES_FOUND")
+        if unresolved_sensitive:
+            review_action = ("BROAD_PUBLIC_SSH_REQUIRES_MANUAL_REVIEW"
+                             if unresolved_public_ssh else "SENSITIVE_PUBLIC_ACCESS_REQUIRES_MANUAL_REVIEW")
+            if review_action not in record["actions"]:
+                record["actions"].append(review_action)
 
         # Independently verify the security-group configuration.
         after_response = call_with_retry(
@@ -470,22 +473,28 @@ def contain_security_group(execute=False):
         remaining_public_ssh = get_public_ssh_revoke_permissions(after["IpPermissions"])
         ssh_still_exposed = has_public_ssh_access(after["IpPermissions"])
         unresolved_after = has_unresolved_public_ssh(after["IpPermissions"])
+        remaining_sensitive = get_public_sensitive_exposures(after["IpPermissions"])
+        unresolved_sensitive_after = has_unresolved_public_sensitive_access(after["IpPermissions"])
 
         record["after"] = {
             "ingress_rules": after["IpPermissions"],
             "ssh_exposed": ssh_still_exposed,
             "unresolved_public_ssh": unresolved_after,
+            "sensitive_exposures": remaining_sensitive,
+            "unresolved_sensitive_access": unresolved_sensitive_after,
         }
 
         record["verification"] = {
             "public_ssh_removed": not ssh_still_exposed,
             "remaining_public_ssh_rules": remaining_public_ssh,
-            "manual_review_required": unresolved_after,
+            "manual_review_required": unresolved_sensitive_after,
+            "sensitive_admin_access_removed": not remaining_sensitive,
+            "remaining_sensitive_exposures": remaining_sensitive,
         }
 
         record["status"] = (
             "VERIFIED"
-            if not ssh_still_exposed
+            if not remaining_sensitive
             else "VERIFICATION_FAILED"
         )
 

@@ -198,7 +198,7 @@ def test_network_recognises_public_ssh_already_absent(monkeypatch):
 
     assert result["status"] == "DRY_RUN"
     assert result["before"]["ssh_exposed"] is False
-    assert result["actions"] == ["NO_PUBLIC_SSH_RULE_FOUND"]
+    assert result["actions"] == ["NO_PUBLIC_SENSITIVE_RULES_FOUND"]
     assert ec2.mutations == []
 
 
@@ -384,3 +384,48 @@ def test_all_protocol_public_rule_is_not_revoked(monkeypatch):
     assert soar_engine.get_public_ssh_revoke_permissions(rule) == []
     assert soar_engine.has_public_ssh_access(rule) is True
     assert soar_engine.has_unresolved_public_ssh(rule) is True
+
+
+
+def test_iam_dry_run_reports_currently_attached_policy_and_inactive_keys(monkeypatch):
+    username = "soar-test-compromised-user"
+    arn = f"arn:aws:iam::000000000000:user/{username}"
+    policy_arn = "arn:aws:iam::000000000000:policy/" + soar_engine.POLICY_NAME
+    monkeypatch.setattr(soar_engine, "load_config", lambda: ({"iam_user": username, "audit_bucket": "test"}, set()))
+    iam = FakeIAM(arn, policies=[{"PolicyArn": policy_arn}], keys=[{"AccessKeyId": "key-inactive", "Status": "Inactive"}])
+    monkeypatch.setattr(soar_engine, "get_iam_client", lambda: iam)
+    monkeypatch.setattr(soar_engine, "get_s3_client", lambda: FakeS3())
+    result = soar_engine.contain_iam_user(username, execute=False)
+    assert "DENY_ALL_POLICY_ALREADY_ATTACHED" in result["actions"]
+    assert "WOULD_ATTACH_DENY_ALL" not in result["actions"]
+    assert "NO_ACTIVE_ACCESS_KEYS" in result["actions"]
+    assert iam.mutations == []
+
+
+def test_network_execute_removes_public_rdp_and_database_ports(monkeypatch):
+    monkeypatch.setattr(soar_engine, "load_config", lambda: ({"security_group_id": "sg-test", "audit_bucket": "test-audit-bucket"}, set()))
+    ports = [3389, 3306, 5432]
+    ingress = [{"IpProtocol":"tcp","FromPort":p,"ToPort":p,"IpRanges":[{"CidrIp":"0.0.0.0/0"}]} for p in ports]
+    ec2 = StatefulNetworkEC2(ingress)
+    s3 = RecordingS3()
+    monkeypatch.setattr(soar_engine, "get_ec2_client", lambda: ec2)
+    monkeypatch.setattr(soar_engine, "get_s3_client", lambda: s3)
+    result = soar_engine.contain_security_group(execute=True)
+    assert result["status"] == "VERIFIED"
+    assert {e["port"] for e in result["before"]["sensitive_exposures"]} == set(ports)
+    assert result["verification"]["sensitive_admin_access_removed"] is True
+    assert all(not rule.get("IpRanges") and not rule.get("Ipv6Ranges") for rule in ec2.ingress)
+    assert len(ec2.mutations) == 3
+
+
+def test_broad_rdp_range_is_preserved_for_manual_review(monkeypatch):
+    monkeypatch.setattr(soar_engine, "load_config", lambda: ({"security_group_id": "sg-test", "audit_bucket": "test-audit-bucket"}, set()))
+    ingress = [{"IpProtocol":"tcp","FromPort":3388,"ToPort":3390,"IpRanges":[{"CidrIp":"0.0.0.0/0"}]}]
+    ec2=StatefulNetworkEC2(ingress)
+    monkeypatch.setattr(soar_engine,"get_ec2_client",lambda:ec2)
+    monkeypatch.setattr(soar_engine,"get_s3_client",lambda:RecordingS3())
+    result=soar_engine.contain_security_group(execute=True)
+    assert result["status"] == "VERIFICATION_FAILED"
+    assert result["before"]["sensitive_exposures"] == [{"port":3389,"service":"RDP","protocol":"tcp","revocable_exact_rule":False}]
+    assert result["verification"]["manual_review_required"] is True
+    assert ec2.mutations == []
