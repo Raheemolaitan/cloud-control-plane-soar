@@ -1,0 +1,145 @@
+{
+  "action": "DRIFT_HEALING",
+  "actions": [
+    "BASELINE_RESTORATION_ATTEMPTED"
+  ],
+  "after": {
+    "iam": {
+      "access_keys": {
+        "LKIAQAAAAAAAIJ756IAE": "Inactive"
+      },
+      "attached_policy_arns": [
+        "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll"
+      ]
+    },
+    "s3": {
+      "encryption": {
+        "Rules": [
+          {
+            "ApplyServerSideEncryptionByDefault": {
+              "SSEAlgorithm": "AES256"
+            },
+            "BucketKeyEnabled": false
+          }
+        ]
+      },
+      "public_access_block": {
+        "BlockPublicAcls": true,
+        "BlockPublicPolicy": true,
+        "IgnorePublicAcls": true,
+        "RestrictPublicBuckets": true
+      }
+    },
+    "security_group": {
+      "ingress": []
+    },
+    "targets": {
+      "bucket": "cloud-control-plane-soar-audit-000000000000",
+      "iam_user": "soar-test-compromised-user",
+      "security_group_id": "sg-bb56d4e83b7b03c31"
+    }
+  },
+  "audit_object": "incidents/2026-12-05/drift-e9486de12e4d40ffa6945e036c30dc5d.json",
+  "baseline_id": "baseline-5027374102924e258b6836ca69a2c911",
+  "baseline_sha256": "3b12d550554f578fadaf8b4b5f667899a9419e611d1a632bff36451c35b7a4d6",
+  "before": {
+    "iam": {
+      "access_keys": {
+        "LKIAQAAAAAAAIJ756IAE": "Inactive"
+      },
+      "attached_policy_arns": [
+        "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll"
+      ]
+    },
+    "s3": {
+      "encryption": {
+        "Rules": [
+          {
+            "ApplyServerSideEncryptionByDefault": {
+              "SSEAlgorithm": "AES256"
+            },
+            "BucketKeyEnabled": false
+          }
+        ]
+      },
+      "public_access_block": {
+        "BlockPublicAcls": true,
+        "BlockPublicPolicy": true,
+        "IgnorePublicAcls": true,
+        "RestrictPublicBuckets": true
+      }
+    },
+    "security_group": {
+      "ingress": [
+        {
+          "FromPort": 5432,
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "ToPort": 5432,
+          "UserIdGroupPairs": []
+        }
+      ]
+    },
+    "targets": {
+      "bucket": "cloud-control-plane-soar-audit-000000000000",
+      "iam_user": "soar-test-compromised-user",
+      "security_group_id": "sg-bb56d4e83b7b03c31"
+    }
+  },
+  "correlation_id": "drift-e9486de12e4d40ffa6945e036c30dc5d",
+  "drifts": [
+    {
+      "baseline": [],
+      "current": [
+        {
+          "FromPort": 5432,
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "ToPort": 5432,
+          "UserIdGroupPairs": []
+        }
+      ],
+      "field": "security_group.ingress"
+    }
+  ],
+  "mode": "EXECUTE",
+  "retry_log": [
+    {
+      "attempts": 1,
+      "delays_seconds": [],
+      "operation": "ec2.revoke_security_group_ingress",
+      "retries": 0,
+      "status": "SUCCESS"
+    },
+    {
+      "attempts": 1,
+      "delays_seconds": [],
+      "operation": "s3.put_object",
+      "retries": 0,
+      "status": "SUCCESS"
+    }
+  ],
+  "status": "VERIFIED",
+  "targets": {
+    "bucket": "cloud-control-plane-soar-audit-000000000000",
+    "iam_user": "soar-test-compromised-user",
+    "security_group_id": "sg-bb56d4e83b7b03c31"
+  },
+  "timestamp": "2026-12-05T22:11:59.975153+00:00",
+  "verification": {
+    "compliant": true,
+    "remaining_drift": []
+  }
+}

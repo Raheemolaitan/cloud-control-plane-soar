@@ -43,7 +43,7 @@ source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ```
 
-Review `config/test_resources.json` and `config/allowlist.json` before running. The example IDs and names must match resources created in your own LocalStack environment. `scripts/create_test_resources.py` provisions the dedicated lab resources and updates the resource file; inspect the script and target LocalStack endpoint first.
+Review `config/test_resources.json` and `config/allowlist.json` before running. The bootstrap script provisions dedicated project-named resources in LocalStack, updates the resource configuration, and aligns the bundled security-group event fixture with the generated group ID. It refuses non-loopback endpoints and non-LocalStack account IDs. Read the script before using `--execute`.
 
 Dry-run against the bundled sample events:
 
@@ -79,7 +79,7 @@ Apply the targeted restore and verify against the saved baseline:
 python -m src.drift_healer --execute
 ```
 
-The baseline is bound to the exact configured IAM user, security group, and audit bucket. Review it and keep it protected from untrusted modification. Execute mode reconciles attached IAM policies, restores baseline key statuses and inactivates post-baseline keys, reconciles security-group ingress rules, and restores S3 public-access-block and encryption settings. IAM access keys cannot be deleted or recreated through this workflow: missing baseline keys fail verification, and extra keys must be inactive to be considered contained. Apply only to isolated LocalStack resources. Drift remediation has unit-test coverage; no end-to-end LocalStack drift run or live AWS validation is claimed.
+The baseline is bound to the exact configured IAM user, security group, and audit bucket. Review it and keep it protected from untrusted modification. Execute mode reconciles attached IAM policies, restores baseline key statuses and inactivates post-baseline keys, reconciles security-group ingress rules, and restores S3 public-access-block and encryption settings. IAM access keys cannot be deleted or recreated through this workflow: missing baseline keys fail verification, and extra keys must be inactive to be considered contained. Apply only to isolated LocalStack resources. The final-code LocalStack drift-healing run, including an out-of-band PostgreSQL ingress change and verified restoration, is recorded in `evidence/localstack-validation/20261205T221158Z-7a6e882b/`. No live AWS validation is claimed.
 
 ### S3 storage guardrails
 
@@ -95,7 +95,7 @@ Apply all four public-access-block settings and configured default encryption, t
 python -m src.storage_playbook --execute
 ```
 
-Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification; no LocalStack end-to-end run is claimed.
+Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification. The final-code LocalStack dry-run and verified execute output is recorded in `evidence/localstack-validation/20261205T221158Z-7a6e882b/`.
 
 ### Reviewer follow-up LocalStack validation
 
@@ -117,7 +117,7 @@ LOCALSTACK_ENDPOINT=http://localhost:4567 AWS_DEFAULT_REGION=us-east-1 \
   python scripts/run_localstack_validation.py --execute
 ```
 
-`--execute` is required because this lab run changes only the specifically guarded LocalStack test user, security group, and audit bucket. Read the preflight output and inspect generated evidence before committing it. This script is a LocalStack lab validation; it is not a live AWS test.
+`--execute` is required because this lab run changes only the specifically guarded LocalStack test user, security group, and audit bucket. The final-code run on LocalStack Community 4.8.1 passed; sanitized results are in `evidence/localstack-validation/20261205T221158Z-7a6e882b/`. Unit tests use fakes and do not establish live AWS behavior. No live AWS validation is claimed.
 
 Run the full automated test suite:
 

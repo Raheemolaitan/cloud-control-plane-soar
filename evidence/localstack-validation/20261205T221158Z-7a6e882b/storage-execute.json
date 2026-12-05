@@ -1,0 +1,78 @@
+{
+  "action": "S3_STORAGE_GUARDRAIL_REMEDIATION",
+  "actions": [],
+  "after": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "audit_object": "incidents/2026-12-05/storage-cff362e16177485a9e5f7a50dd6e1822.json",
+  "before": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "correlation_id": "storage-cff362e16177485a9e5f7a50dd6e1822",
+  "desired": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "mode": "EXECUTE",
+  "retry_log": [
+    {
+      "attempts": 1,
+      "delays_seconds": [],
+      "operation": "s3.put_object",
+      "retries": 0,
+      "status": "SUCCESS"
+    }
+  ],
+  "status": "VERIFIED",
+  "target": "cloud-control-plane-soar-audit-000000000000",
+  "timestamp": "2026-12-05T22:11:59.600032+00:00",
+  "verification": {
+    "compliant": true,
+    "default_encryption_matches": true,
+    "public_access_block_enabled": true
+  }
+}

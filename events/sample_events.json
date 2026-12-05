@@ -27,7 +27,7 @@
     "timestamp": "2026-12-03T08:04:00Z",
     "event_type": "SECURITY_GROUP_CHANGE",
     "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
-    "resource_id": "sg-e11583be12acee0a2",
+    "resource_id": "sg-bb56d4e83b7b03c31",
     "source_ip": "203.0.113.50",
     "details": {
       "action": "AuthorizeSecurityGroupIngress",

@@ -98,6 +98,13 @@ def provision():
     }
     config_path = ROOT / "config" / "test_resources.json"
     config_path.write_text(json.dumps(resources, indent=2) + "\n", encoding="utf-8")
+    events_path = ROOT / "events" / "sample_events.json"
+    if events_path.exists():
+        events = json.loads(events_path.read_text(encoding="utf-8"))
+        for event in events:
+            if event.get("event_type") == "SECURITY_GROUP_CHANGE":
+                event["resource_id"] = group_id
+        events_path.write_text(json.dumps(events, indent=2) + "\n", encoding="utf-8")
     return {
         "status": "READY",
         "endpoint": endpoint,
@@ -106,6 +113,7 @@ def provision():
         "created": {"iam_user": user_created, "vpc": vpc_created, "security_group": group_created, "audit_bucket": bucket_created},
         "resources": resources,
         "config_file": str(config_path),
+        "sample_events_file": str(events_path),
     }
 
 

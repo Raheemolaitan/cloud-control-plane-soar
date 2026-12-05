@@ -1,0 +1,54 @@
+{
+  "action": "DRIFT_HEALING",
+  "actions": [],
+  "after": null,
+  "baseline_id": "baseline-5027374102924e258b6836ca69a2c911",
+  "baseline_sha256": "3b12d550554f578fadaf8b4b5f667899a9419e611d1a632bff36451c35b7a4d6",
+  "before": {
+    "iam": {
+      "access_keys": {
+        "LKIAQAAAAAAAIJ756IAE": "Inactive"
+      },
+      "attached_policy_arns": [
+        "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll"
+      ]
+    },
+    "s3": {
+      "encryption": {
+        "Rules": [
+          {
+            "ApplyServerSideEncryptionByDefault": {
+              "SSEAlgorithm": "AES256"
+            },
+            "BucketKeyEnabled": false
+          }
+        ]
+      },
+      "public_access_block": {
+        "BlockPublicAcls": true,
+        "BlockPublicPolicy": true,
+        "IgnorePublicAcls": true,
+        "RestrictPublicBuckets": true
+      }
+    },
+    "security_group": {
+      "ingress": []
+    },
+    "targets": {
+      "bucket": "cloud-control-plane-soar-audit-000000000000",
+      "iam_user": "soar-test-compromised-user",
+      "security_group_id": "sg-bb56d4e83b7b03c31"
+    }
+  },
+  "correlation_id": "drift-468e60a5dd0c4d56a39c46d75ab734bb",
+  "drifts": [],
+  "mode": "DRY_RUN",
+  "retry_log": [],
+  "status": "NO_DRIFT",
+  "targets": {
+    "bucket": "cloud-control-plane-soar-audit-000000000000",
+    "iam_user": "soar-test-compromised-user",
+    "security_group_id": "sg-bb56d4e83b7b03c31"
+  },
+  "timestamp": "2026-12-05T22:12:00.104442+00:00"
+}

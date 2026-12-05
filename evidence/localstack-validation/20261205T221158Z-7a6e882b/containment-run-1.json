@@ -1,0 +1,347 @@
+{
+  "events_processed": 3,
+  "incidents_generated": 1,
+  "mode": "EXECUTE",
+  "results": [
+    {
+      "audit_object": "incidents/2026-12-05/incident-localstack-review-iam-ed756f867cc84e0a853d2de1de3a1ea3.json",
+      "containment": {
+        "iam": {
+          "actions": [
+            "DENY_ALL_POLICY_ATTACHED",
+            "ACCESS_KEY_DEACTIVATED"
+          ],
+          "after": {
+            "access_keys": [
+              {
+                "AccessKeyId": "<redacted>",
+                "CreateDate": "2026-12-05 22:11:58.964766+00:00",
+                "Status": "Inactive",
+                "UserName": "soar-test-compromised-user"
+              }
+            ],
+            "attached_policies": [
+              {
+                "PolicyArn": "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll",
+                "PolicyName": "SOAR-CompromisedUser-DenyAll"
+              }
+            ],
+            "user": {
+              "Arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+              "CreateDate": "2026-12-05 22:11:55.765793+00:00",
+              "Path": "/",
+              "UserId": "2k1clg47pb873opkkuer",
+              "UserName": "soar-test-compromised-user"
+            }
+          },
+          "audit_object": "incidents/2026-12-05/iam-d0a181766f8f4e4cbc85968da1b73558.json",
+          "before": {
+            "access_keys": [
+              {
+                "AccessKeyId": "<redacted>",
+                "CreateDate": "2026-12-05 22:11:58.964766+00:00",
+                "Status": "Active",
+                "UserName": "soar-test-compromised-user"
+              }
+            ],
+            "attached_policies": [],
+            "user": {
+              "Arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+              "CreateDate": "2026-12-05 22:11:55.765793+00:00",
+              "Path": "/",
+              "UserId": "2k1clg47pb873opkkuer",
+              "UserName": "soar-test-compromised-user"
+            }
+          },
+          "correlation_id": "iam-d0a181766f8f4e4cbc85968da1b73558",
+          "mode": "EXECUTE",
+          "principal": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+          "retry_log": [
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.get_user",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.get_user",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.list_attached_user_policies",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.list_access_keys",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.create_policy",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.attach_user_policy",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.update_access_key",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.get_user",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.list_attached_user_policies",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "iam.list_access_keys",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "s3.put_object",
+              "retries": 0,
+              "status": "SUCCESS"
+            }
+          ],
+          "status": "VERIFIED",
+          "target": "soar-test-compromised-user",
+          "timestamp": "2026-12-05T22:11:59.141743+00:00",
+          "verification": {
+            "active_access_keys": [],
+            "all_keys_inactive": true,
+            "deny_all_attached": true
+          }
+        },
+        "network": {
+          "action": "NETWORK_CONTAINMENT",
+          "actions": [
+            "PUBLIC_SENSITIVE_RULES_REMOVED"
+          ],
+          "after": {
+            "ingress_rules": [],
+            "sensitive_exposures": [],
+            "ssh_exposed": false,
+            "unresolved_public_ssh": false,
+            "unresolved_sensitive_access": false
+          },
+          "audit_object": "incidents/2026-12-05/network-3ae39b05bc4b4d4e8317a2a5c3b7083a.json",
+          "before": {
+            "group_name": "SOAR-Test-Exposed-SG",
+            "ingress_rules": [
+              {
+                "FromPort": 22,
+                "IpProtocol": "tcp",
+                "IpRanges": [
+                  {
+                    "CidrIp": "0.0.0.0/0"
+                  }
+                ],
+                "Ipv6Ranges": [
+                  {
+                    "CidrIpv6": "::/0"
+                  }
+                ],
+                "PrefixListIds": [],
+                "ToPort": 22,
+                "UserIdGroupPairs": []
+              },
+              {
+                "FromPort": 3389,
+                "IpProtocol": "tcp",
+                "IpRanges": [
+                  {
+                    "CidrIp": "0.0.0.0/0"
+                  }
+                ],
+                "Ipv6Ranges": [],
+                "PrefixListIds": [],
+                "ToPort": 3389,
+                "UserIdGroupPairs": []
+              },
+              {
+                "FromPort": 3306,
+                "IpProtocol": "tcp",
+                "IpRanges": [
+                  {
+                    "CidrIp": "0.0.0.0/0"
+                  }
+                ],
+                "Ipv6Ranges": [],
+                "PrefixListIds": [],
+                "ToPort": 3306,
+                "UserIdGroupPairs": []
+              }
+            ],
+            "sensitive_exposures": [
+              {
+                "port": 22,
+                "protocol": "tcp",
+                "revocable_exact_rule": true,
+                "service": "SSH"
+              },
+              {
+                "port": 3389,
+                "protocol": "tcp",
+                "revocable_exact_rule": true,
+                "service": "RDP"
+              },
+              {
+                "port": 3306,
+                "protocol": "tcp",
+                "revocable_exact_rule": true,
+                "service": "MySQL/MariaDB"
+              }
+            ],
+            "ssh_exposed": true,
+            "unresolved_public_ssh": false,
+            "unresolved_sensitive_access": false
+          },
+          "correlation_id": "network-3ae39b05bc4b4d4e8317a2a5c3b7083a",
+          "mode": "EXECUTE",
+          "retry_log": [
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "ec2.describe_security_groups",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "ec2.revoke_security_group_ingress",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "ec2.revoke_security_group_ingress",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "ec2.revoke_security_group_ingress",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "ec2.describe_security_groups",
+              "retries": 0,
+              "status": "SUCCESS"
+            },
+            {
+              "attempts": 1,
+              "delays_seconds": [],
+              "operation": "s3.put_object",
+              "retries": 0,
+              "status": "SUCCESS"
+            }
+          ],
+          "status": "VERIFIED",
+          "target": "sg-bb56d4e83b7b03c31",
+          "timestamp": "2026-12-05T22:11:59.292118+00:00",
+          "verification": {
+            "manual_review_required": false,
+            "public_ssh_removed": true,
+            "remaining_public_ssh_rules": [],
+            "remaining_sensitive_exposures": [],
+            "sensitive_admin_access_removed": true
+          }
+        }
+      },
+      "correlation_id": "incident-localstack-review-iam",
+      "end_time": "2026-12-05T22:11:59Z",
+      "event_count": 3,
+      "event_ids": [
+        "localstack-review-iam",
+        "localstack-review-key",
+        "localstack-review-network"
+      ],
+      "event_types": [
+        "IAM_POLICY_CHANGE",
+        "ACCESS_KEY_CREATED",
+        "SECURITY_GROUP_CHANGE"
+      ],
+      "events": [
+        {
+          "event_id": "localstack-review-iam",
+          "event_type": "IAM_POLICY_CHANGE",
+          "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+          "resource_id": "soar-test-compromised-user",
+          "source_ip": "203.0.113.50",
+          "timestamp": "2026-12-05T22:11:59Z"
+        },
+        {
+          "event_id": "localstack-review-key",
+          "event_type": "ACCESS_KEY_CREATED",
+          "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+          "resource_id": "localstack-review-key",
+          "source_ip": "203.0.113.50",
+          "timestamp": "2026-12-05T22:11:59Z"
+        },
+        {
+          "event_id": "localstack-review-network",
+          "event_type": "SECURITY_GROUP_CHANGE",
+          "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+          "resource_id": "sg-bb56d4e83b7b03c31",
+          "source_ip": "203.0.113.50",
+          "timestamp": "2026-12-05T22:11:59Z"
+        }
+      ],
+      "mode": "EXECUTE",
+      "principals": [
+        "arn:aws:iam::000000000000:user/soar-test-compromised-user"
+      ],
+      "resources": [
+        "localstack-review-key",
+        "sg-bb56d4e83b7b03c31",
+        "soar-test-compromised-user"
+      ],
+      "run_id": "ed756f867cc84e0a853d2de1de3a1ea3",
+      "source_ips": [
+        "203.0.113.50"
+      ],
+      "start_time": "2026-12-05T22:11:59Z",
+      "status": "VERIFIED",
+      "timestamp": "2026-12-05T22:11:59.340165+00:00"
+    }
+  ],
+  "window_seconds": 300
+}

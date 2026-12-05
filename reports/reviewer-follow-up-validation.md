@@ -7,20 +7,22 @@ Cost: $0. No AWS account or paid AWS service was used for this follow-up.
 
 Command: `python -m pytest -q`
 
-Result: 43 passed. This is the local fake-client test suite; it is not a LocalStack integration run.
+Result: 43 passed. These are fake-client unit tests, separate from the LocalStack run below.
 
 The regression suite includes unique per-run incident audit keys, IAM dry-run state accuracy, exact public RDP/database-port containment, and broad sensitive-port range preservation. Drift-healer and S3 storage-playbook tests remain fake-client tests.
 
-## LocalStack attempt
+## Final-code LocalStack run
 
-The requested final-code LocalStack run could not be performed in this environment:
+The final-code validation was run from the user's Mac Terminal against LocalStack Community 4.8.1 on `http://localhost:4567`, account `000000000000`. The guarded bootstrap created the dedicated LocalStack IAM user, VPC, security group, and S3 audit bucket. The end-to-end evidence runner then completed with `PASSED`.
 
-- The user reports that Docker Desktop is open and LocalStack may be running. From this workspace, `docker ps` still fails with permission denied when connecting to `/Users/mac/.docker/run/docker.sock`.
-- LocalStack health checks at `http://localhost:4566/_localstack/health` and `http://localhost:4567/_localstack/health` both fail to connect. The Docker host alias is also not resolvable from this workspace.
-- These checks establish that the current execution environment cannot reach the Docker daemon or LocalStack endpoint; they do not establish that Docker Desktop is closed on the user’s desktop.
+- IAM and network containment each returned `VERIFIED` on two repeated runs. A temporary active LocalStack access key was prepared and contained. The runner tested public SSH on IPv4 and IPv6, RDP/3389, and MySQL/3306.
+- Two unique incident audit object keys were created for the repeated incident; both are listed in `audit-key-preservation.json`.
+- The S3 storage playbook returned `VERIFIED`; its read-back confirms all four public-access-block controls and default encryption.
+- Drift evidence includes a baseline, an out-of-band public PostgreSQL/5432 ingress change, the pre-remediation snapshot, dry-run, verified baseline restoration, and `NO_DRIFT` post-check.
+- Sanitized JSON output is retained under `evidence/localstack-validation/20261205T221158Z-7a6e882b/`.
 
-No claim is made that final-code IAM/network containment, drift rollback, or S3 storage remediation was run on LocalStack. If LocalStack is running in the desktop environment, its daemon/socket or endpoint is not exposed to this workspace. The original screenshots in the submission report document earlier project states only.
+The earlier screenshots remain historical evidence from earlier project states. No live AWS account or paid AWS service was used, and no live AWS validation is claimed.
 
 ## Evidence boundary
 
-The repository contains test output and this sanitized validation record. The earlier LocalStack evidence is retained in the report appendix with its original captions. No LocalStack screenshots or output were fabricated for this revision.
+The repository contains the fake-client test output, this validation record, and sanitized final-code LocalStack JSON artifacts. The original screenshots are retained in the report appendix with their earlier captions and dates. No screenshots or validation output were fabricated.

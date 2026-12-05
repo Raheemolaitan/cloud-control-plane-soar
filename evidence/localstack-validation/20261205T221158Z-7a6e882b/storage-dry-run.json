@@ -1,0 +1,49 @@
+{
+  "action": "S3_STORAGE_GUARDRAIL_REMEDIATION",
+  "actions": [
+    "NO_REMEDIATION_REQUIRED"
+  ],
+  "after": null,
+  "before": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "correlation_id": "storage-100a2708b906452db69b6e70f222c0ce",
+  "desired": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "mode": "DRY_RUN",
+  "retry_log": [],
+  "status": "NO_DRIFT",
+  "target": "cloud-control-plane-soar-audit-000000000000",
+  "timestamp": "2026-12-05T22:11:59.577502+00:00"
+}
