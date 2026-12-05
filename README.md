@@ -101,6 +101,15 @@ Desired settings are in `config/s3_security_baseline.json`. The command only tar
 
 The guarded end-to-end evidence runner targets only the project’s LocalStack endpoint on loopback port `4567`. It refuses non-loopback endpoints, non-LocalStack account IDs, unexpected resource names, and pre-existing broad public sensitive-port rules. It injects temporary SSH/RDP/database exposure rules, runs containment twice to demonstrate unique incident audit keys, exercises the S3 playbook, captures a temporary drift baseline, injects a narrow PostgreSQL rule, heals it, and checks for no remaining drift. The baseline and access-key identifiers are not included in saved evidence; JSON evidence is written under `evidence/localstack-validation/<run-id>/`.
 
+If the dedicated test resources are not present in that LocalStack instance, provision the named IAM user, private test VPC, security group, audit bucket, and local config first:
+
+```bash
+LOCALSTACK_ENDPOINT=http://localhost:4567 AWS_DEFAULT_REGION=us-east-1 \
+  python scripts/bootstrap_localstack_resources.py --execute
+```
+
+The bootstrap command has the same loopback endpoint and LocalStack account checks as the evidence runner. It creates only project-named resources inside LocalStack; it does not create internet gateways, subnets, or live AWS resources.
+
 After confirming Docker shows the `guardduty-remediation-localstack` container healthy and its host mapping uses port `4567`, run:
 
 ```bash
