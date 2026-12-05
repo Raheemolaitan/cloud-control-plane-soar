@@ -97,6 +97,19 @@ python -m src.storage_playbook --execute
 
 Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification; no LocalStack end-to-end run is claimed.
 
+### Reviewer follow-up LocalStack validation
+
+The guarded end-to-end evidence runner targets only the project’s LocalStack endpoint on loopback port `4567`. It refuses non-loopback endpoints, non-LocalStack account IDs, unexpected resource names, and pre-existing broad public sensitive-port rules. It injects temporary SSH/RDP/database exposure rules, runs containment twice to demonstrate unique incident audit keys, exercises the S3 playbook, captures a temporary drift baseline, injects a narrow PostgreSQL rule, heals it, and checks for no remaining drift. The baseline and access-key identifiers are not included in saved evidence; JSON evidence is written under `evidence/localstack-validation/<run-id>/`.
+
+After confirming Docker shows the `guardduty-remediation-localstack` container healthy and its host mapping uses port `4567`, run:
+
+```bash
+LOCALSTACK_ENDPOINT=http://localhost:4567 AWS_DEFAULT_REGION=us-east-1 \
+  python scripts/run_localstack_validation.py --execute
+```
+
+`--execute` is required because this lab run changes only the specifically guarded LocalStack test user, security group, and audit bucket. Read the preflight output and inspect generated evidence before committing it. This script is a LocalStack lab validation; it is not a live AWS test.
+
 Run the full automated test suite:
 
 ```bash
