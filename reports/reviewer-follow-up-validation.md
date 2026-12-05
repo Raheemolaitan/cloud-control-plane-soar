@@ -20,6 +20,7 @@ The final-code validation was run from the user's Mac Terminal against LocalStac
 - The S3 storage playbook returned `VERIFIED`; its read-back confirms all four public-access-block controls and default encryption.
 - Drift evidence includes a baseline, an out-of-band public PostgreSQL/5432 ingress change, the pre-remediation snapshot, dry-run, verified baseline restoration, and `NO_DRIFT` post-check.
 - Sanitized JSON output is retained under `evidence/localstack-validation/20261205T221158Z-7a6e882b/`.
+- The two supplied terminal captures are retained in the run's `screenshots/` folder and inserted into the report as Figures 39 and 40. The first shows the earlier readiness failures followed by successful bootstrap; the second shows the final `PASSED` result.
 
 The earlier screenshots remain historical evidence from earlier project states. No live AWS account or paid AWS service was used, and no live AWS validation is claimed.
 

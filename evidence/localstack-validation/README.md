@@ -9,6 +9,8 @@ The dedicated LocalStack user, VPC, security group, and S3 audit bucket were pro
 
 The run artifacts are sanitized JSON. Access-key identifiers and secrets are redacted, and the raw drift baseline was temporary and removed after validation. `summary.json` records its baseline ID and digest.
 
+The two supplied terminal screenshots are also included in `screenshots/` and reproduced as Figures 39 and 40 in the report's validation section. Figure 39 records the initial service-readiness failures followed by successful resource bootstrap; Figure 40 shows the completed `PASSED` validation summary.
+
 | Evidence file | What it records |
 |---|---|
 | `bootstrap.json` | Successful guarded creation of the LocalStack test IAM user, VPC, security group, and audit bucket |
