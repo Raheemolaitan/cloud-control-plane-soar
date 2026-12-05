@@ -27,7 +27,12 @@ def _assert_localstack(endpoint):
     with urllib.request.urlopen(endpoint.rstrip("/") + "/_localstack/health", timeout=5) as response:
         health = json.loads(response.read().decode("utf-8"))
     required = {"iam", "ec2", "s3", "sts"}
-    unavailable = {name: health.get("services", {}).get(name) for name in required if health.get("services", {}).get(name) != "available"}
+    ready_states = {"available", "running"}
+    unavailable = {
+        name: health.get("services", {}).get(name)
+        for name in required
+        if health.get("services", {}).get(name) not in ready_states
+    }
     if unavailable:
         raise RuntimeError(f"Required LocalStack services are unavailable: {unavailable}")
     identity = get_sts_client().get_caller_identity()

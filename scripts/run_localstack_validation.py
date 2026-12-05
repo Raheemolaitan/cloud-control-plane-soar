@@ -105,10 +105,11 @@ def _preflight(endpoint):
 
     health = _health(endpoint)
     required = {"iam", "ec2", "s3", "sts"}
+    ready_states = {"available", "running"}
     unavailable = {
         service: health.get("services", {}).get(service)
         for service in required
-        if health.get("services", {}).get(service) != "available"
+        if health.get("services", {}).get(service) not in ready_states
     }
     if unavailable:
         raise RuntimeError(f"Required LocalStack services are unavailable: {unavailable}")
