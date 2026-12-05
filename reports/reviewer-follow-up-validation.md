@@ -15,11 +15,11 @@ The regression suite includes unique per-run incident audit keys, IAM dry-run st
 
 The requested final-code LocalStack run could not be performed in this environment:
 
-- `docker ps` failed with a permission-denied error connecting to the Docker socket.
-- Opening `/Applications/Docker.app` failed because the application executable is missing.
-- `http://localhost:4567/_localstack/health` was unavailable.
+- The user reports that Docker Desktop is open and LocalStack may be running. From this workspace, `docker ps` still fails with permission denied when connecting to `/Users/mac/.docker/run/docker.sock`.
+- LocalStack health checks at `http://localhost:4566/_localstack/health` and `http://localhost:4567/_localstack/health` both fail to connect. The Docker host alias is also not resolvable from this workspace.
+- These checks establish that the current execution environment cannot reach the Docker daemon or LocalStack endpoint; they do not establish that Docker Desktop is closed on the user’s desktop.
 
-No claim is made that final-code IAM/network containment, drift rollback, or S3 storage remediation was run on LocalStack. The original screenshots in the submission report document earlier project states only.
+No claim is made that final-code IAM/network containment, drift rollback, or S3 storage remediation was run on LocalStack. If LocalStack is running in the desktop environment, its daemon/socket or endpoint is not exposed to this workspace. The original screenshots in the submission report document earlier project states only.
 
 ## Evidence boundary
 
