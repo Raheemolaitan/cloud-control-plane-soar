@@ -11,6 +11,7 @@ The run artifacts are sanitized JSON. Access-key identifiers and secrets are red
 
 | Evidence file | What it records |
 |---|---|
+| `bootstrap.json` | Successful guarded creation of the LocalStack test IAM user, VPC, security group, and audit bucket |
 | `preflight.json` | LocalStack version, account, configured targets, and starting exposures |
 | `events.json` | Synthetic IAM, key-creation, and security-group events used for the run |
 | `containment-run-1.json` / `containment-run-2.json` | IAM and network verification on repeated processing, including SSH IPv4/IPv6, RDP/3389, and MySQL/3306 |

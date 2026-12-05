@@ -1,0 +1,19 @@
+{
+  "status": "READY",
+  "endpoint": "http://localhost:4567",
+  "localstack_version": "4.8.1",
+  "account": "000000000000",
+  "created": {
+    "iam_user": true,
+    "vpc": true,
+    "security_group": true,
+    "audit_bucket": true
+  },
+  "resources": {
+    "iam_user": "soar-test-compromised-user",
+    "security_group_id": "sg-bb56d4e83b7b03c31",
+    "security_group_name": "SOAR-Test-Exposed-SG",
+    "vpc_id": "vpc-d21cae1ab66480ce9",
+    "audit_bucket": "cloud-control-plane-soar-audit-000000000000"
+  }
+}
