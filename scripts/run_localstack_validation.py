@@ -33,12 +33,18 @@ from src.orchestrator import process_incidents  # noqa: E402
 def _json_safe(value):
     """Redact access key identifiers and secrets from saved evidence."""
     if isinstance(value, dict):
-        return {
-            key: ("<redacted>" if key.lower() in {
-                "accesskeyid", "secretaccesskey", "secretkey"
-            } else _json_safe(item))
-            for key, item in value.items()
-        }
+        result = {}
+        for key, item in value.items():
+            if key.lower() == "access_keys" and isinstance(item, dict):
+                result[key] = {
+                    f"ACCESS_KEY_{index}": _json_safe(status)
+                    for index, (_, status) in enumerate(sorted(item.items()), start=1)
+                }
+            elif key.lower() in {"accesskeyid", "secretaccesskey", "secretkey"}:
+                result[key] = "<redacted>"
+            else:
+                result[key] = _json_safe(item)
+        return result
     if isinstance(value, list):
         return [_json_safe(item) for item in value]
     if isinstance(value, tuple):

@@ -7,9 +7,9 @@ Cost: $0. No AWS account or paid AWS service was used for this follow-up.
 
 Command: `python -m pytest -q`
 
-Result: 43 passed. These are fake-client unit tests, separate from the LocalStack run below.
+Result: 44 passed. These are fake-client unit tests, separate from the LocalStack run below.
 
-The regression suite includes unique per-run incident audit keys, IAM dry-run state accuracy, exact public RDP/database-port containment, and broad sensitive-port range preservation. Drift-healer and S3 storage-playbook tests remain fake-client tests.
+The regression suite includes unique per-run incident audit keys, IAM dry-run state accuracy, exact public RDP/database-port containment, broad sensitive-port range preservation, and redaction of access-key identifiers in evidence state maps. Drift-healer and S3 storage-playbook tests remain fake-client tests.
 
 ## Final-code LocalStack run
 

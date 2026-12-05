@@ -7,7 +7,7 @@
   "before": {
     "iam": {
       "access_keys": {
-        "LKIAQAAAAAAAIJ756IAE": "Inactive"
+        "ACCESS_KEY_1": "Inactive"
       },
       "attached_policy_arns": [
         "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll"
