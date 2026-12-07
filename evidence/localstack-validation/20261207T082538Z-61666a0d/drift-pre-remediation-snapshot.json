@@ -1,0 +1,51 @@
+{
+  "iam": {
+    "access_keys": {
+      "ACCESS_KEY_1": "Inactive",
+      "ACCESS_KEY_2": "Inactive"
+    },
+    "attached_policy_arns": [
+      "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll"
+    ]
+  },
+  "s3": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "security_group": {
+    "ingress": [
+      {
+        "FromPort": 5432,
+        "IpProtocol": "tcp",
+        "IpRanges": [
+          {
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "Ipv6Ranges": [],
+        "PrefixListIds": [],
+        "ToPort": 5432,
+        "UserIdGroupPairs": []
+      }
+    ]
+  },
+  "targets": {
+    "bucket": "cloud-control-plane-soar-audit-000000000000",
+    "iam_user": "soar-test-compromised-user",
+    "security_group_id": "sg-bb56d4e83b7b03c31"
+  }
+}

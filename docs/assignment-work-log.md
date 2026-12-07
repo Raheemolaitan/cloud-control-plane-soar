@@ -118,3 +118,11 @@ The drift scenario captured a baseline, added a narrow public PostgreSQL/5432 in
 
 
 Final evidence-sanitization follow-up: an additional regression test now checks that LocalStack access-key identifiers used as state-map keys are redacted from retained JSON artifacts. The final fake-client unit suite passes **44 tests**. The successful LocalStack run evidence remains unchanged; only its sanitized copies were updated.
+
+## 12. Reviewer follow-up: S3 remediation evidence (7 December 2026)
+
+The reviewer noted that the first final-code S3 run started from a compliant bucket, so its dry-run had no repair to propose. Updated the guarded LocalStack validation runner to verify it begins from the configured compliant state, temporarily delete the isolated test bucket's public-access-block configuration and default-encryption rule, capture the resulting dry-run, execute both repairs, read the controls back, and confirm a compliant `NO_DRIFT` post-check. The runner restores the configured controls in a cleanup path if any intermediate step fails.
+
+Run `20261207T082538Z-61666a0d` completed `PASSED` against LocalStack Community 4.8.1, account `000000000000`. S3 dry-run proposed `WOULD_SET_ALL_PUBLIC_ACCESS_BLOCKS` and `WOULD_ENFORCE_DEFAULT_ENCRYPTION`; execute returned `VERIFIED`; the post-check returned `NO_DRIFT`. The full suite remains **44 passed**. Sanitized artifacts are under `evidence/localstack-validation/20261207T082538Z-61666a0d/`.
+
+Scope statement: this live drift-healer scenario injects security-group ingress drift only. IAM and S3 drift-healer reconciliation are supported by fake-client tests but were not injected in LocalStack. The S3 storage-guardrail playbook above was independently exercised with actual S3 control drift in LocalStack. The raw baseline files are temporary and deleted after each run; the previously recorded 5 December SHA-256 `3b12d550554f578fadaf8b4b5f667899a9419e611d1a632bff36451c35b7a4d6` cannot now be independently rechecked.

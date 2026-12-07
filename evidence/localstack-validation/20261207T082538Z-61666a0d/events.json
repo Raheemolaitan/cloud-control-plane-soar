@@ -1,0 +1,38 @@
+[
+  {
+    "event_id": "localstack-review-iam",
+    "timestamp": "2026-12-07T08:25:39Z",
+    "event_type": "IAM_POLICY_CHANGE",
+    "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+    "resource_id": "soar-test-compromised-user",
+    "source_ip": "203.0.113.50",
+    "details": {
+      "action": "AttachUserPolicy",
+      "policy": "AdministratorAccess"
+    }
+  },
+  {
+    "event_id": "localstack-review-key",
+    "timestamp": "2026-12-07T08:25:39Z",
+    "event_type": "ACCESS_KEY_CREATED",
+    "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+    "resource_id": "localstack-review-key",
+    "source_ip": "203.0.113.50",
+    "details": {
+      "action": "CreateAccessKey"
+    }
+  },
+  {
+    "event_id": "localstack-review-network",
+    "timestamp": "2026-12-07T08:25:39Z",
+    "event_type": "SECURITY_GROUP_CHANGE",
+    "principal_arn": "arn:aws:iam::000000000000:user/soar-test-compromised-user",
+    "resource_id": "sg-bb56d4e83b7b03c31",
+    "source_ip": "203.0.113.50",
+    "details": {
+      "action": "AuthorizeSecurityGroupIngress",
+      "port": 22,
+      "cidr": "0.0.0.0/0"
+    }
+  }
+]

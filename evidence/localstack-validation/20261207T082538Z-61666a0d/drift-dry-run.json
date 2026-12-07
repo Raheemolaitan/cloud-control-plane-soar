@@ -1,0 +1,91 @@
+{
+  "action": "DRIFT_HEALING",
+  "actions": [
+    "WOULD_RESTORE_BASELINE"
+  ],
+  "after": null,
+  "baseline_id": "baseline-ed40fb9ab6954de58631d69d9d9d7fc0",
+  "baseline_sha256": "52a384c82244711d07fa55856e77c217f82282f8ae4d4b91b2ce3de0ee992d31",
+  "before": {
+    "iam": {
+      "access_keys": {
+        "ACCESS_KEY_1": "Inactive",
+        "ACCESS_KEY_2": "Inactive"
+      },
+      "attached_policy_arns": [
+        "arn:aws:iam::000000000000:policy/SOAR-CompromisedUser-DenyAll"
+      ]
+    },
+    "s3": {
+      "encryption": {
+        "Rules": [
+          {
+            "ApplyServerSideEncryptionByDefault": {
+              "SSEAlgorithm": "AES256"
+            },
+            "BucketKeyEnabled": false
+          }
+        ]
+      },
+      "public_access_block": {
+        "BlockPublicAcls": true,
+        "BlockPublicPolicy": true,
+        "IgnorePublicAcls": true,
+        "RestrictPublicBuckets": true
+      }
+    },
+    "security_group": {
+      "ingress": [
+        {
+          "FromPort": 5432,
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "ToPort": 5432,
+          "UserIdGroupPairs": []
+        }
+      ]
+    },
+    "targets": {
+      "bucket": "cloud-control-plane-soar-audit-000000000000",
+      "iam_user": "soar-test-compromised-user",
+      "security_group_id": "sg-bb56d4e83b7b03c31"
+    }
+  },
+  "correlation_id": "drift-de4efb3397234fed853960b42632264f",
+  "drifts": [
+    {
+      "baseline": [],
+      "current": [
+        {
+          "FromPort": 5432,
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "ToPort": 5432,
+          "UserIdGroupPairs": []
+        }
+      ],
+      "field": "security_group.ingress"
+    }
+  ],
+  "mode": "DRY_RUN",
+  "retry_log": [],
+  "status": "DRY_RUN",
+  "targets": {
+    "bucket": "cloud-control-plane-soar-audit-000000000000",
+    "iam_user": "soar-test-compromised-user",
+    "security_group_id": "sg-bb56d4e83b7b03c31"
+  },
+  "timestamp": "2026-12-07T08:25:40.445451+00:00"
+}

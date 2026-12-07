@@ -1,0 +1,13 @@
+{
+  "account": "000000000000",
+  "active_access_keys_before": 0,
+  "endpoint": "http://localhost:4567",
+  "localstack_version": "4.8.1",
+  "preexisting_sensitive_exposures": [],
+  "targets": {
+    "audit_bucket": "cloud-control-plane-soar-audit-000000000000",
+    "iam_user": "soar-test-compromised-user",
+    "security_group_id": "sg-bb56d4e83b7b03c31",
+    "security_group_name": "SOAR-Test-Exposed-SG"
+  }
+}

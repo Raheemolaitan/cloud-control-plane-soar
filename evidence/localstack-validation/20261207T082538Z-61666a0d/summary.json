@@ -1,0 +1,65 @@
+{
+  "active_access_key_prepared": true,
+  "containment_statuses": [
+    "VERIFIED",
+    "VERIFIED"
+  ],
+  "drift": {
+    "dry_run_status": "DRY_RUN",
+    "out_of_band_postgres_rule_injected": true,
+    "post_check_status": "NO_DRIFT",
+    "remediation_status": "VERIFIED"
+  },
+  "drift_baseline": {
+    "baseline_id": "baseline-ed40fb9ab6954de58631d69d9d9d7fc0",
+    "captured_at": "2026-12-07T08:25:40.310035+00:00",
+    "sha256": "52a384c82244711d07fa55856e77c217f82282f8ae4d4b91b2ce3de0ee992d31"
+  },
+  "finished_at": "2026-12-07T08:25:40.663921+00:00",
+  "preflight": {
+    "account": "000000000000",
+    "active_access_keys_before": 0,
+    "endpoint": "http://localhost:4567",
+    "localstack_version": "4.8.1",
+    "preexisting_sensitive_exposures": [],
+    "targets": {
+      "audit_bucket": "cloud-control-plane-soar-audit-000000000000",
+      "iam_user": "soar-test-compromised-user",
+      "security_group_id": "sg-bb56d4e83b7b03c31",
+      "security_group_name": "SOAR-Test-Exposed-SG"
+    }
+  },
+  "started_at": "2026-12-07T08:25:38.935689+00:00",
+  "status": "PASSED",
+  "storage": {
+    "dry_run_actions": [
+      "WOULD_SET_ALL_PUBLIC_ACCESS_BLOCKS",
+      "WOULD_ENFORCE_DEFAULT_ENCRYPTION"
+    ],
+    "dry_run_status": "DRY_RUN",
+    "out_of_band_changes": [
+      "DELETE_PUBLIC_ACCESS_BLOCK",
+      "DELETE_DEFAULT_ENCRYPTION"
+    ],
+    "post_check_status": "NO_DRIFT",
+    "remediation_status": "VERIFIED"
+  },
+  "temporary_sensitive_rules_added": [
+    {
+      "cidr": "0.0.0.0/0",
+      "port": 22
+    },
+    {
+      "cidr": "::/0",
+      "port": 22
+    },
+    {
+      "cidr": "0.0.0.0/0",
+      "port": 3389
+    },
+    {
+      "cidr": "0.0.0.0/0",
+      "port": 3306
+    }
+  ]
+}

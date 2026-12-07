@@ -1,0 +1,12 @@
+{
+  "observed_controls_after_injection": {
+    "encryption": {},
+    "public_access_block": null
+  },
+  "out_of_band_changes": [
+    "DELETE_PUBLIC_ACCESS_BLOCK",
+    "DELETE_DEFAULT_ENCRYPTION"
+  ],
+  "scope": "LocalStack account 000000000000 only",
+  "target": "cloud-control-plane-soar-audit-000000000000"
+}

@@ -79,7 +79,7 @@ Apply the targeted restore and verify against the saved baseline:
 python -m src.drift_healer --execute
 ```
 
-The baseline is bound to the exact configured IAM user, security group, and audit bucket. Review it and keep it protected from untrusted modification. Execute mode reconciles attached IAM policies, restores baseline key statuses and inactivates post-baseline keys, reconciles security-group ingress rules, and restores S3 public-access-block and encryption settings. IAM access keys cannot be deleted or recreated through this workflow: missing baseline keys fail verification, and extra keys must be inactive to be considered contained. Apply only to isolated LocalStack resources. The final-code LocalStack drift-healing run, including an out-of-band PostgreSQL ingress change and verified restoration, is recorded in `evidence/localstack-validation/20261205T221158Z-7a6e882b/`. No live AWS validation is claimed.
+The baseline is bound to the exact configured IAM user, security group, and audit bucket. Review it and keep it protected from untrusted modification. Execute mode reconciles attached IAM policies, restores baseline key statuses and inactivates post-baseline keys, reconciles security-group ingress rules, and restores S3 public-access-block and encryption settings. IAM access keys cannot be deleted or recreated through this workflow: missing baseline keys fail verification, and extra keys must be inactive to be considered contained. Apply only to isolated LocalStack resources. The live LocalStack drift-healer exercise injected security-group ingress drift only. IAM and S3 drift-healer behavior is covered by fake-client unit tests; the S3 storage-guardrail playbook was separately exercised against injected LocalStack bucket-control drift. See `evidence/localstack-validation/20261207T082538Z-61666a0d/`. No live AWS validation is claimed.
 
 ### S3 storage guardrails
 
@@ -95,11 +95,11 @@ Apply all four public-access-block settings and configured default encryption, t
 python -m src.storage_playbook --execute
 ```
 
-Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification. The final-code LocalStack dry-run and verified execute output is recorded in `evidence/localstack-validation/20261205T221158Z-7a6e882b/`.
+Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification. In run `20261207T082538Z-61666a0d`, the runner removed the test bucket's public-access-block configuration and default encryption, captured a dry-run proposing both restorations, executed them with `VERIFIED`, and confirmed a compliant `NO_DRIFT` post-check. Evidence is under `evidence/localstack-validation/20261207T082538Z-61666a0d/`.
 
 ### Reviewer follow-up LocalStack validation
 
-The guarded end-to-end evidence runner targets only the project’s LocalStack endpoint on loopback port `4567`. It refuses non-loopback endpoints, non-LocalStack account IDs, unexpected resource names, and pre-existing broad public sensitive-port rules. It injects temporary SSH/RDP/database exposure rules, runs containment twice to demonstrate unique incident audit keys, exercises the S3 playbook, captures a temporary drift baseline, injects a narrow PostgreSQL rule, heals it, and checks for no remaining drift. The baseline and access-key identifiers are not included in saved evidence; JSON evidence is written under `evidence/localstack-validation/<run-id>/`.
+The guarded end-to-end evidence runner targets only the project’s LocalStack endpoint on loopback port `4567`. It refuses non-loopback endpoints, non-LocalStack account IDs, unexpected resource names, and pre-existing broad public sensitive-port rules. It injects temporary SSH/RDP/database exposure rules, runs containment twice to demonstrate unique incident audit keys, weakens the S3 controls on the test bucket and proves remediation, captures a temporary drift baseline, injects a narrow PostgreSQL rule, heals it, and checks for no remaining drift. IAM and S3 drift-healer reconciliation itself remains unit-tested only; the S3 storage playbook's targeted controls were exercised live in LocalStack. The raw baselines and access-key identifiers are not included in saved evidence; JSON evidence is written under `evidence/localstack-validation/<run-id>/`.
 
 If the dedicated test resources are not present in that LocalStack instance, provision the named IAM user, private test VPC, security group, audit bucket, and local config first:
 
@@ -117,7 +117,7 @@ LOCALSTACK_ENDPOINT=http://localhost:4567 AWS_DEFAULT_REGION=us-east-1 \
   python scripts/run_localstack_validation.py --execute
 ```
 
-`--execute` is required because this lab run changes only the specifically guarded LocalStack test user, security group, and audit bucket. The final-code run on LocalStack Community 4.8.1 passed; sanitized results are in `evidence/localstack-validation/20261205T221158Z-7a6e882b/`. Unit tests use fakes and do not establish live AWS behavior. No live AWS validation is claimed.
+`--execute` is required because this lab run changes only the specifically guarded LocalStack test user, security group, and audit bucket. The 7 December 2026 run on LocalStack Community 4.8.1 passed; sanitized results are in `evidence/localstack-validation/20261207T082538Z-61666a0d/`. The complete fake-client unit suite passes **44 tests** (`python -m pytest -q`). Unit tests use fakes and do not establish live AWS behavior. No live AWS validation is claimed.
 
 Run the full automated test suite:
 

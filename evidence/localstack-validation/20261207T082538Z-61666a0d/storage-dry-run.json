@@ -1,0 +1,36 @@
+{
+  "action": "S3_STORAGE_GUARDRAIL_REMEDIATION",
+  "actions": [
+    "WOULD_SET_ALL_PUBLIC_ACCESS_BLOCKS",
+    "WOULD_ENFORCE_DEFAULT_ENCRYPTION"
+  ],
+  "after": null,
+  "before": {
+    "encryption": {},
+    "public_access_block": null
+  },
+  "correlation_id": "storage-997a4abbac984022b59454df0151ea22",
+  "desired": {
+    "encryption": {
+      "Rules": [
+        {
+          "ApplyServerSideEncryptionByDefault": {
+            "SSEAlgorithm": "AES256"
+          },
+          "BucketKeyEnabled": false
+        }
+      ]
+    },
+    "public_access_block": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "IgnorePublicAcls": true,
+      "RestrictPublicBuckets": true
+    }
+  },
+  "mode": "DRY_RUN",
+  "retry_log": [],
+  "status": "DRY_RUN",
+  "target": "cloud-control-plane-soar-audit-000000000000",
+  "timestamp": "2026-12-07T08:25:40.140785+00:00"
+}

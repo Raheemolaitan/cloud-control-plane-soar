@@ -265,12 +265,81 @@ def run_validation(output_dir: Path):
         if len(created_keys) < 2:
             raise RuntimeError("Repeated incident processing did not create two unique audit objects.")
 
-        storage_dry = storage_playbook.remediate_s3_bucket(execute=False)
-        _save(output_dir / "storage-dry-run.json", storage_dry)
-        storage_exec = storage_playbook.remediate_s3_bucket(execute=True)
-        _save(output_dir / "storage-execute.json", storage_exec)
-        if storage_exec.get("status") not in {"VERIFIED", "NO_DRIFT"}:
-            raise RuntimeError(f"S3 playbook did not verify: {storage_exec.get('status')}")
+        # Start from a known-good bucket, inject temporary LocalStack-only drift,
+        # then prove dry-run, execute, and read-back behavior. The finally block
+        # restores the configured controls even if an intermediate check fails.
+        bucket = resources["audit_bucket"]
+        original_controls = storage_playbook._read_bucket_controls(s3, bucket)
+        desired_controls = storage_playbook._load_desired()
+        if original_controls != desired_controls:
+            raise RuntimeError(
+                "The LocalStack audit bucket is not at its configured S3 baseline; "
+                "refusing to layer the remediation scenario on unknown state."
+            )
+        _save(output_dir / "storage-baseline.json", {
+            "target": bucket,
+            "controls": original_controls,
+            "matches_configured_baseline": True,
+        })
+        storage_restored = False
+        try:
+            s3.delete_public_access_block(Bucket=bucket)
+            s3.delete_bucket_encryption(Bucket=bucket)
+            injected_controls = storage_playbook._read_bucket_controls(s3, bucket)
+            injection = {
+                "target": bucket,
+                "scope": "LocalStack account 000000000000 only",
+                "out_of_band_changes": [
+                    "DELETE_PUBLIC_ACCESS_BLOCK",
+                    "DELETE_DEFAULT_ENCRYPTION",
+                ],
+                "observed_controls_after_injection": injected_controls,
+            }
+            _save(output_dir / "storage-drift-injection.json", injection)
+            if injected_controls == desired_controls:
+                raise RuntimeError("S3 out-of-band changes did not create detectable drift.")
+
+            storage_dry = storage_playbook.remediate_s3_bucket(execute=False)
+            _save(output_dir / "storage-dry-run.json", storage_dry)
+            expected_storage_actions = {
+                "WOULD_SET_ALL_PUBLIC_ACCESS_BLOCKS",
+                "WOULD_ENFORCE_DEFAULT_ENCRYPTION",
+            }
+            if storage_dry.get("status") != "DRY_RUN" or not expected_storage_actions.issubset(
+                set(storage_dry.get("actions", []))
+            ):
+                raise RuntimeError(
+                    f"S3 dry-run did not report both injected changes: {storage_dry}"
+                )
+
+            storage_exec = storage_playbook.remediate_s3_bucket(execute=True)
+            _save(output_dir / "storage-execute.json", storage_exec)
+            if storage_exec.get("status") != "VERIFIED":
+                raise RuntimeError(f"S3 playbook did not verify: {storage_exec.get('status')}")
+            storage_restored = storage_exec.get("after") == desired_controls
+            storage_post = storage_playbook.remediate_s3_bucket(execute=False)
+            _save(output_dir / "storage-post-check.json", storage_post)
+            if not storage_restored or storage_post.get("status") != "NO_DRIFT":
+                raise RuntimeError("S3 remediation failed its read-back or compliant post-check.")
+            report["storage"] = {
+                "out_of_band_changes": injection["out_of_band_changes"],
+                "dry_run_status": storage_dry.get("status"),
+                "dry_run_actions": storage_dry.get("actions", []),
+                "remediation_status": storage_exec.get("status"),
+                "post_check_status": storage_post.get("status"),
+            }
+        finally:
+            # Restore the isolated test bucket to its secure baseline on every path.
+            current_controls = storage_playbook._read_bucket_controls(s3, bucket)
+            if current_controls != desired_controls:
+                s3.put_public_access_block(
+                    Bucket=bucket,
+                    PublicAccessBlockConfiguration=desired_controls["public_access_block"],
+                )
+                s3.put_bucket_encryption(
+                    Bucket=bucket,
+                    ServerSideEncryptionConfiguration=desired_controls["encryption"],
+                )
 
         with tempfile.TemporaryDirectory(prefix="soar-localstack-baseline-") as temp_dir:
             baseline_path = Path(temp_dir) / "drift-baseline.json"

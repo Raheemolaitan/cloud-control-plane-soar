@@ -1,28 +1,31 @@
 # Final-code LocalStack validation evidence
 
-Successful run: `20261205T221158Z-7a6e882b`
+Latest successful run: `20261207T082538Z-61666a0d`
 LocalStack Community: 4.8.1 at `http://localhost:4567`
 Account: `000000000000`
 Result: `PASSED`
 
-The dedicated LocalStack user, VPC, security group, and S3 audit bucket were provisioned by the guarded bootstrap script. No live AWS account or paid service was used.
+The dedicated LocalStack user, VPC, security group, and S3 audit bucket were provisioned by the guarded bootstrap script. No live AWS account or paid service was used. Earlier final-code run evidence remains in `20261205T221158Z-7a6e882b/`.
 
-The run artifacts are sanitized JSON. Access-key identifiers and secrets are redacted, and the raw drift baseline was temporary and removed after validation. `summary.json` records its baseline ID and digest.
+The run artifacts are sanitized JSON. Access-key identifiers and secrets are redacted, and raw drift baselines were temporary and removed after validation. `summary.json` records each baseline ID and digest. The 5 December raw drift baseline was deleted for sanitization; its recorded SHA-256 (`3b12d550…`) can no longer be independently re-checked. The 7 December baseline was also temporary, so its digest is not independently re-checkable.
 
-The two supplied terminal screenshots are also included in `screenshots/` and reproduced as Figures 39 and 40 in the report's validation section. Figure 39 records the initial service-readiness failures followed by successful resource bootstrap; Figure 40 shows the completed `PASSED` validation summary.
+The two supplied terminal screenshots are retained under `20261205T221158Z-7a6e882b/screenshots/` and reproduced as Figures 39 and 40 in the report's validation section. Figure 39 records the initial service-readiness failures followed by successful resource bootstrap; Figure 40 shows the completed 5 December `PASSED` validation summary. They do not depict the 7 December S3-control drift run.
 
 | Evidence file | What it records |
 |---|---|
-| `bootstrap.json` | Successful guarded creation of the LocalStack test IAM user, VPC, security group, and audit bucket |
-| `preflight.json` | LocalStack version, account, configured targets, and starting exposures |
-| `events.json` | Synthetic IAM, key-creation, and security-group events used for the run |
-| `containment-run-1.json` / `containment-run-2.json` | IAM and network verification on repeated processing, including SSH IPv4/IPv6, RDP/3389, and MySQL/3306 |
-| `audit-key-preservation.json` | Two distinct incident audit keys created across repeated runs |
-| `storage-dry-run.json` / `storage-execute.json` | S3 proposed changes and verified read-back |
-| `summary.json` | Overall result, baseline identity/digest, and phase statuses |
-| `drift-pre-remediation-snapshot.json` | State after the out-of-band PostgreSQL/5432 rule was added |
-| `drift-dry-run.json` | Detected drift and proposed baseline restoration |
-| `drift-remediation.json` | Execute-mode restore and `VERIFIED` result |
-| `drift-post-check.json` | Final `NO_DRIFT` result |
+| `20261205T221158Z-7a6e882b/bootstrap.json` | Successful guarded creation of the LocalStack test IAM user, VPC, security group, and audit bucket |
+| `20261207T082538Z-61666a0d/preflight.json` | LocalStack version, account, configured targets, and starting exposures for the latest run |
+| `20261207T082538Z-61666a0d/events.json` | Synthetic IAM, key-creation, and security-group events used for the latest run |
+| `20261207T082538Z-61666a0d/containment-run-1.json` / `containment-run-2.json` | IAM and network verification on repeated processing, including SSH IPv4/IPv6, RDP/3389, and MySQL/3306 |
+| `20261207T082538Z-61666a0d/audit-key-preservation.json` | Two distinct incident audit keys created across repeated runs |
+| `20261207T082538Z-61666a0d/storage-baseline.json` | Compliant initial state of the isolated audit bucket |
+| `20261207T082538Z-61666a0d/storage-drift-injection.json` | Out-of-band removal of public-access block and default encryption in LocalStack |
+| `20261207T082538Z-61666a0d/storage-dry-run.json` / `storage-execute.json` | Dry-run proposes both controls; execute restores them and reads back `VERIFIED` |
+| `20261207T082538Z-61666a0d/storage-post-check.json` | Compliant bucket returns `NO_DRIFT` after remediation |
+| `20261207T082538Z-61666a0d/summary.json` | Overall result, baseline identity/digest, and phase statuses |
+| `20261207T082538Z-61666a0d/drift-pre-remediation-snapshot.json` | State after the out-of-band PostgreSQL/5432 rule was added |
+| `20261207T082538Z-61666a0d/drift-dry-run.json` | Detected security-group ingress drift and proposed baseline restoration |
+| `20261207T082538Z-61666a0d/drift-remediation.json` | Execute-mode restore and `VERIFIED` result |
+| `20261207T082538Z-61666a0d/drift-post-check.json` | Final `NO_DRIFT` result |
 
-These artifacts demonstrate LocalStack lab behavior only; they do not establish live AWS behavior.
+In the drift-healer scenario, only security-group ingress drift was injected during the LocalStack run. IAM and S3 drift-healer reconciliation is covered by fake-client tests only. The separate S3 storage-guardrail playbook was exercised against injected bucket-control drift in the 7 December LocalStack run. These artifacts demonstrate LocalStack lab behavior only; they do not establish live AWS behavior.
