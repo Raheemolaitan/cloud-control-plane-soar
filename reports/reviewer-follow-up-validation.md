@@ -21,6 +21,7 @@ The final-code validation was run against LocalStack Community 4.8.1 on `http://
 - Drift evidence includes a baseline, an out-of-band public PostgreSQL/5432 ingress change, the pre-remediation snapshot, dry-run, verified baseline restoration, and `NO_DRIFT` post-check.
 - Sanitized JSON output for the new run is retained under `evidence/localstack-validation/20261207T082538Z-61666a0d/`. Earlier run artifacts remain under `evidence/localstack-validation/20261205T221158Z-7a6e882b/`.
 - Figures 1–38 in the report remain labeled as historical screenshots from earlier project states. Figures 39–40 show the 5 December LocalStack terminal session.
+- The four supplied terminal screenshots for the 7 December S3 scenario are retained under `evidence/localstack-validation/20261207T082538Z-61666a0d/screenshots/` and placed in the report as Figures 41–44. They display saved baseline/weakening, dry-run, execute, and post-check artifacts.
 
 Only security-group ingress drift was injected in the live LocalStack drift-healer scenario. IAM and S3 drift-healer reconciliation is covered by fake-client tests only; the separate S3 storage playbook was exercised live in LocalStack. No live AWS account or paid AWS service was used, and no live AWS validation is claimed.
 

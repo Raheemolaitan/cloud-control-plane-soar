@@ -125,4 +125,6 @@ The reviewer noted that the first final-code S3 run started from a compliant buc
 
 Run `20261207T082538Z-61666a0d` completed `PASSED` against LocalStack Community 4.8.1, account `000000000000`. S3 dry-run proposed `WOULD_SET_ALL_PUBLIC_ACCESS_BLOCKS` and `WOULD_ENFORCE_DEFAULT_ENCRYPTION`; execute returned `VERIFIED`; the post-check returned `NO_DRIFT`. The full suite remains **44 passed**. Sanitized artifacts are under `evidence/localstack-validation/20261207T082538Z-61666a0d/`.
 
+The four terminal screenshots supplied for this run were preserved byte-for-byte under `evidence/localstack-validation/20261207T082538Z-61666a0d/screenshots/` and added to the report as Figures 41–44. They show saved run artifacts rather than a second execution.
+
 Scope statement: this live drift-healer scenario injects security-group ingress drift only. IAM and S3 drift-healer reconciliation are supported by fake-client tests but were not injected in LocalStack. The S3 storage-guardrail playbook above was independently exercised with actual S3 control drift in LocalStack. The raw baseline files are temporary and deleted after each run; the previously recorded 5 December SHA-256 `3b12d550554f578fadaf8b4b5f667899a9419e611d1a632bff36451c35b7a4d6` cannot now be independently rechecked.

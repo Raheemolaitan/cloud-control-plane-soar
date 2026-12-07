@@ -95,7 +95,7 @@ Apply all four public-access-block settings and configured default encryption, t
 python -m src.storage_playbook --execute
 ```
 
-Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification. In run `20261207T082538Z-61666a0d`, the runner removed the test bucket's public-access-block configuration and default encryption, captured a dry-run proposing both restorations, executed them with `VERIFIED`, and confirmed a compliant `NO_DRIFT` post-check. Evidence is under `evidence/localstack-validation/20261207T082538Z-61666a0d/`.
+Desired settings are in `config/s3_security_baseline.json`. The command only targets the bucket configured as `audit_bucket` and should be run only against the isolated LocalStack lab. Unit tests cover dry-run, successful application/read-back, and failed verification. In run `20261207T082538Z-61666a0d`, the runner removed the test bucket's public-access-block configuration and default encryption, captured a dry-run proposing both restorations, executed them with `VERIFIED`, and confirmed a compliant `NO_DRIFT` post-check. The four supplied terminal captures of the saved artifacts appear as Figures 41–44 in the report and are stored under `evidence/localstack-validation/20261207T082538Z-61666a0d/screenshots/`.
 
 ### Reviewer follow-up LocalStack validation
 

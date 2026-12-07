@@ -11,6 +11,8 @@ The run artifacts are sanitized JSON. Access-key identifiers and secrets are red
 
 The two supplied terminal screenshots are retained under `20261205T221158Z-7a6e882b/screenshots/` and reproduced as Figures 39 and 40 in the report's validation section. Figure 39 records the initial service-readiness failures followed by successful resource bootstrap; Figure 40 shows the completed 5 December `PASSED` validation summary. They do not depict the 7 December S3-control drift run.
 
+The four user-provided terminal captures for the 7 December S3 control-remediation artifacts are retained under `20261207T082538Z-61666a0d/screenshots/` and included as Figures 41–44. They show the saved baseline and weakening record, dry-run, execute result, and verification/post-check. These are terminal views of sanitized saved evidence for the run, not a new remediation run.
+
 | Evidence file | What it records |
 |---|---|
 | `20261205T221158Z-7a6e882b/bootstrap.json` | Successful guarded creation of the LocalStack test IAM user, VPC, security group, and audit bucket |
